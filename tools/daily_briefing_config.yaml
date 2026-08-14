@@ -1,0 +1,28 @@
+# 每日股票简报配置
+# 这是非敏感配置，可以直接改动、提交到仓库。
+# 邮箱账号密码不在这里配置——见环境变量 GATEWAY_SMTP_USER / GATEWAY_SMTP_PASSWORD
+# （详见 docs/daily-briefing-setup.md）
+
+# 要关注的股票，代码支持纯数字（会自动按开头数字判断 sh/sz/bj）或带前缀写法（sh600519）
+stocks:
+  - code: "600519"
+    name: "贵州茅台"
+  - code: "300750"
+    name: "宁德时代"
+  - code: "300059"
+    name: "东方财富"
+
+# 收件人邮箱，可以填多个
+recipients:
+  - "请替换成你的收件邮箱@example.com"
+
+# 邮件主题模板，{date} 会被替换成当天日期 YYYY-MM-DD
+subject_template: "每日股票简报 {date}"
+
+# 网关地址（用于调用模型生成摘要文案），一般不需要改
+gateway_url: "https://llm-gateway.localhost/v1/messages"
+gateway_api_key: "sk-office-gateway-test-key"
+gateway_model: "claude-haiku-4-5"
+
+# 调用网关的超时时间（秒）——只是生成一段摘要文案，不需要很长
+gateway_timeout_seconds: 60

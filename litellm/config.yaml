@@ -1,0 +1,28 @@
+model_list:
+  - model_name: claude-sonnet-4-6
+    litellm_params:
+      model: deepseek/deepseek-v4-flash
+      api_base: https://api.deepseek.com/anthropic
+      api_key: __LLM_GATEWAY_API_KEY__
+      custom_llm_provider: deepseek
+      rpm: 60
+
+  - model_name: claude-opus-4-6
+    litellm_params:
+      model: deepseek/deepseek-v4-flash
+      api_base: https://api.deepseek.com/anthropic
+      api_key: __LLM_GATEWAY_API_KEY__
+      custom_llm_provider: deepseek
+      rpm: 60
+
+  - model_name: claude-haiku-4-5
+    litellm_params:
+      model: deepseek/deepseek-v4-flash
+      api_base: https://api.deepseek.com/anthropic
+      api_key: __LLM_GATEWAY_API_KEY__
+      custom_llm_provider: deepseek
+      rpm: 60
+
+general_settings:
+  master_key: sk-office-gateway-test-key
+  telemetry: false

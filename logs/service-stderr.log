@@ -1,0 +1,36 @@
+Injector did not listen on 8100 within 30s
+所在位置 C:\ClaudeOfficeGateway\start.ps1:285 字符: 5
++     throw "Injector did not listen on 8100 within ${maxWait}s"
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Injector did no...8100 within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : Injector did not listen on 8100 within 30s
+ 
+Injector did not listen on 8100 within 30s
+所在位置 C:\ClaudeOfficeGateway\start.ps1:285 字符: 5
++     throw "Injector did not listen on 8100 within ${maxWait}s"
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Injector did no...8100 within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : Injector did not listen on 8100 within 30s
+ 
+Injector did not listen on 8100 within 30s
+所在位置 C:\ClaudeOfficeGateway\start.ps1:285 字符: 5
++     throw "Injector did not listen on 8100 within ${maxWait}s"
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Injector did no...8100 within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : Injector did not listen on 8100 within 30s
+ 
+Injector did not listen on 8100 within 30s
+所在位置 C:\ClaudeOfficeGateway\start.ps1:285 字符: 5
++     throw "Injector did not listen on 8100 within ${maxWait}s"
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Injector did no...8100 within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : Injector did not listen on 8100 within 30s
+ 
+Start-Process : 无法运行此命令，因为“RedirectStandardOutput”和“RedirectStandardError”相同。请指定不同的输入，然后再
+次运行此命令。
+所在位置 C:\ClaudeOfficeGateway\start.ps1:271 字符: 17
++ ... ectorProc = Start-Process -FilePath $injectorPython -ArgumentList $in ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [Start-Process]，InvalidOperationException
+    + FullyQualifiedErrorId : InvalidOperationException,Microsoft.PowerShell.Commands.StartProcessCommand
+ 

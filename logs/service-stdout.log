@@ -1,0 +1,252 @@
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=29584
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=32972
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=32720
+Gateway ready.  URL: https://llm-gateway.localhost
+Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'
+=== Stopped ===
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=7332
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=33444
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=33096
+Gateway ready.  URL: https://llm-gateway.localhost
+Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'
+=== Stopped ===
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=31124
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=1296
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=6724
+Gateway ready.  URL: https://llm-gateway.localhost
+Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=16928
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=12692
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=18412
+Gateway ready.  URL: https://llm-gateway.localhost
+Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'
+=== Stopped ===
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=25832
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=11884
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=7260
+Gateway ready.  URL: https://llm-gateway.localhost
+Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'
+=== Stopped ===
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=15136
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=25840
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=2496
+Gateway ready.  URL: https://llm-gateway.localhost
+Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'
+=== Stopped ===
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=29200
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=12380
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=11920
+Gateway ready.  URL: https://llm-gateway.localhost
+Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'
+=== Stopped ===
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=26096
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=21708
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=5356
+Gateway ready.  URL: https://llm-gateway.localhost
+Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'
+=== Stopped ===
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=12280
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=6112
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=24184
+Gateway ready.  URL: https://llm-gateway.localhost
+Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'
+=== Stopped ===
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=7940
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=2492
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=3380
+Gateway ready.  URL: https://llm-gateway.localhost
+Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'
+=== Stopped ===
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=2120
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=30164
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=9808
+Gateway ready.  URL: https://llm-gateway.localhost
+Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'
+=== Stopped ===
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=18136
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=19104
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=23856
+Gateway ready.  URL: https://llm-gateway.localhost
+Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'
+=== Stopped ===
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=28684
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=23932
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=2072
+Gateway ready.  URL: https://llm-gateway.localhost
+Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'
+=== Stopped ===
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=17708
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=30688
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=29388
+Gateway ready.  URL: https://llm-gateway.localhost
+Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'
+=== Stopped ===
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=14224
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=7524
+ERROR: Injector failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=29672
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=5148
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=28836
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=22696
+ERROR: Injector failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=25920
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=28508
+ERROR: Injector failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=17936
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=7640
+ERROR: Injector failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=28800
+LiteLLM ready on port 8000
+Starting injector...
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=11616
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=27804
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=22212
+Gateway ready.  URL: https://llm-gateway.localhost
+Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=2816
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=10828
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=7608
+Gateway ready.  URL: https://llm-gateway.localhost
+Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'
+=== Stopped ===
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=6764
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=27960
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=28992
+Gateway ready.  URL: https://llm-gateway.localhost
+Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=13320
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=8148
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=1976
+Gateway ready.  URL: https://llm-gateway.localhost
+Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'
+=== Stopped ===
