@@ -39,13 +39,14 @@ $singleInstanceMutex = New-Object System.Threading.Mutex($false, "Global\ClaudeO
 $mutexAcquired = $false
 try {
     $mutexAcquired = $singleInstanceMutex.WaitOne(0)
-} catch [System.Threading.AbandonedMutexException] {
+}
+catch [System.Threading.AbandonedMutexException] {
     # Previous holder crashed without releasing — we still got ownership.
     $mutexAcquired = $true
 }
 if (-not $mutexAcquired) {
     "$(Get-Date -Format u) [WARN] Another start.ps1 instance already holds the single-instance mutex — exiting without touching any process or port." |
-        Out-File -FilePath "$ROOT\logs\service.log" -Append -Encoding utf8
+    Out-File -FilePath "$ROOT\logs\service.log" -Append -Encoding utf8
     Write-Host "Another instance of start.ps1 is already running. Exiting without making changes."
     exit 0
 }
@@ -66,7 +67,7 @@ $script:StartedAt = Get-Date
 # locale.
 # ---------------------------------------------------------------
 $env:PYTHONIOENCODING = "utf-8"
-$env:PYTHONUTF8       = "1"
+$env:PYTHONUTF8 = "1"
 $logFile = "$ROOT\logs\service.log"
 
 # Ensure log directory exists
@@ -80,7 +81,8 @@ try {
         New-EventLog -LogName Application -Source "ClaudeGateway" -ErrorAction Stop
     }
     $hasEventLog = $true
-} catch {
+}
+catch {
     # Non-admin user or other issue - just use file logging
     $hasEventLog = $false
 }
@@ -91,7 +93,8 @@ function Write-SvcLog {
     if ($Severity -eq "Error" -and $hasEventLog) {
         try {
             Write-EventLog -LogName Application -Source "ClaudeGateway" -EntryType Error -EventId 1000 -Message $msg -ErrorAction SilentlyContinue
-        } catch { }
+        }
+        catch { }
     }
 }
 
@@ -113,7 +116,7 @@ function Get-ProcessTreeIds {
         $procId = $queue.Dequeue()
         if (-not $ids.Add($procId)) { continue }
         Get-CimInstance Win32_Process -Filter "ParentProcessId=$procId" -ErrorAction SilentlyContinue |
-            ForEach-Object { $queue.Enqueue([int]$_.ProcessId) }
+        ForEach-Object { $queue.Enqueue([int]$_.ProcessId) }
     }
     return $ids
 }
@@ -157,13 +160,14 @@ function Stop-ProcessTree {
 function Test-PortOwnedBySelf {
     param([int]$Port)
     $ownerPid = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue |
-        Select-Object -First 1 -ExpandProperty OwningProcess
+    Select-Object -First 1 -ExpandProperty OwningProcess
     if (-not $ownerPid) { return $false }
     $proc = Get-Process -Id $ownerPid -ErrorAction SilentlyContinue
     if (-not $proc) { return $false }
     try {
         return $proc.StartTime -ge $script:StartedAt
-    } catch {
+    }
+    catch {
         # Some processes (rare, e.g. protected/system) don't expose StartTime.
         # Fail closed — treat as "not ours" rather than risk a false positive.
         return $false
@@ -201,12 +205,12 @@ $liteLLMExe = "$ROOT\litellm\venv\Scripts\litellm.exe"
 # runtime environment variables.  This allows the gateway to switch
 # between OpenRouter, NVIDIA, OpenAI, etc. without touching the repo.
 # ---------------------------------------------------------------
-$rawConfig   = Get-Content -Path "$ROOT\litellm\config.yaml" -Raw
-$apiBase     = if ($env:LLM_GATEWAY_API_BASE) { $env:LLM_GATEWAY_API_BASE } else { [Environment]::GetEnvironmentVariable("LLM_GATEWAY_API_BASE", "Machine") }
-$apiKey      = if ($env:LLM_GATEWAY_API_KEY)  { $env:LLM_GATEWAY_API_KEY }  else { [Environment]::GetEnvironmentVariable("LLM_GATEWAY_API_KEY",  "Machine") }
-$provider    = if ($env:LLM_GATEWAY_PROVIDER) { $env:LLM_GATEWAY_PROVIDER } else { [Environment]::GetEnvironmentVariable("LLM_GATEWAY_PROVIDER", "Machine") }
+$rawConfig = Get-Content -Path "$ROOT\litellm\config.yaml" -Raw
+$apiBase = if ($env:LLM_GATEWAY_API_BASE) { $env:LLM_GATEWAY_API_BASE } else { [Environment]::GetEnvironmentVariable("LLM_GATEWAY_API_BASE", "Machine") }
+$apiKey = if ($env:LLM_GATEWAY_API_KEY) { $env:LLM_GATEWAY_API_KEY }  else { [Environment]::GetEnvironmentVariable("LLM_GATEWAY_API_KEY", "Machine") }
+$provider = if ($env:LLM_GATEWAY_PROVIDER) { $env:LLM_GATEWAY_PROVIDER } else { [Environment]::GetEnvironmentVariable("LLM_GATEWAY_PROVIDER", "Machine") }
 $finalConfig = $rawConfig.Replace('__LLM_GATEWAY_API_BASE__', $apiBase).Replace('__LLM_GATEWAY_API_KEY__', $apiKey).Replace('__LLM_GATEWAY_PROVIDER__', $provider)
-$tempConfig  = "$env:TEMP\litellm_runtime_config.yaml"
+$tempConfig = "$env:TEMP\litellm_runtime_config.yaml"
 # NOTE: Windows PowerShell 5.1's "Set-Content -Encoding utf8" always writes a
 # UTF-8 BOM, which YAML/Nginx parsers can choke on. Write BOM-less UTF-8 instead.
 [System.IO.File]::WriteAllText($tempConfig, $finalConfig, (New-Object System.Text.UTF8Encoding($false)))
@@ -242,7 +246,8 @@ while (-not $liteLLMProc -and $attempt -lt $maxAttempts) {
         $liteLLMProc = Start-Process -FilePath $liteLLMExe -ArgumentList $liteLLMArgs -PassThru -WindowStyle Hidden
         Write-SvcLog "LiteLLM PID=$($liteLLMProc.Id)"
         Write-Host "LiteLLM PID=$($liteLLMProc.Id)"
-    } catch {
+    }
+    catch {
         Write-SvcLog "LiteLLM Start-Process attempt $attempt failed: $($_.Exception.Message)" "warn"
         Start-Sleep -Seconds (2 * $attempt)
         if ($attempt -ge $maxAttempts) {
@@ -262,12 +267,12 @@ while ($waited -lt $maxWait -and -not (Test-PortOwnedBySelf -Port 8000)) {
     $waited++
 }
 if ($waited -lt $maxWait) {
-Write-SvcLog "LiteLLM ready on port 8000"
-Write-Host "LiteLLM ready on port 8000"
+    Write-SvcLog "LiteLLM ready on port 8000"
+    Write-Host "LiteLLM ready on port 8000"
 }
 else {
-Write-SvcLog "LiteLLM failed to start (port 8000 never bound by our own process tree — may be held by an unrelated process)" "ERROR"
-Write-Host "ERROR: LiteLLM failed to start"
+    Write-SvcLog "LiteLLM failed to start (port 8000 never bound by our own process tree — may be held by an unrelated process)" "ERROR"
+    Write-Host "ERROR: LiteLLM failed to start"
     Stop-ProcessTree -RootProcessId $liteLLMProc.Id
     throw "LiteLLM did not listen on 8000 within ${maxWait}s"
 }
@@ -279,7 +284,7 @@ Write-Host "ERROR: LiteLLM failed to start"
 Write-SvcLog "Starting injector..."
 Write-Host "Starting injector..."
 $injectorPython = "$ROOT\litellm\venv\Scripts\python.exe"
-$injectorArgs   = "-m uvicorn app:app --app-dir `"$ROOT\injector`" --host 127.0.0.1 --port 8100 --log-level warning"
+$injectorArgs = "-m uvicorn app:app --app-dir `"$ROOT\injector`" --host 127.0.0.1 --port 8100 --log-level warning"
 $env:GATEWAY_UPSTREAM = "http://127.0.0.1:8000"
 # Hidden Start-Process 默认把崩溃栈吞掉。injector 若在 import 阶段就挂（例如
 # 模块加载方式不对），端口永远不会绑上，日志里只剩一句 "failed to start"。
@@ -298,7 +303,8 @@ try {
     $injectorProc = Start-Process -FilePath $injectorPython -ArgumentList $injectorArgs -PassThru -WindowStyle Hidden -RedirectStandardError $injectorUvicornErr -RedirectStandardOutput $injectorUvicornOut
     Write-SvcLog "Injector PID=$($injectorProc.Id)"
     Write-Host "Injector PID=$($injectorProc.Id)"
-} catch [System.InvalidOperationException] {
+}
+catch [System.InvalidOperationException] {
     # On some Windows service contexts Start-Process does not allow
     # RedirectStandardOutput/RedirectStandardError. Fall back to a plain
     # Start-Process without redirection so the service can continue.
@@ -307,7 +313,8 @@ try {
         $injectorProc = Start-Process -FilePath $injectorPython -ArgumentList $injectorArgs -PassThru -WindowStyle Hidden
         Write-SvcLog "Injector PID=$($injectorProc.Id) (launched without redirection)"
         Write-Host "Injector PID=$($injectorProc.Id) (launched without redirection)"
-    } catch {
+    }
+    catch {
         Write-SvcLog "Injector Start-Process failed even without redirection: $($_.Exception.Message)" "ERROR"
         throw
     }
@@ -321,7 +328,8 @@ while ($waited -lt $maxWait -and -not (Test-PortOwnedBySelf -Port 8100)) {
 if ($waited -lt $maxWait) {
     Write-SvcLog "Injector ready on port 8100"
     Write-Host "Injector ready on port 8100"
-} else {
+}
+else {
     Write-SvcLog "Injector failed to start (port 8100 never bound by our own process tree — may be held by an unrelated process)" "ERROR"
     Write-Host "ERROR: Injector failed to start"
     Stop-ProcessTree -RootProcessId $liteLLMProc.Id
@@ -344,21 +352,22 @@ if (-not (Test-Path $nginxTempDir)) {
 $clientBodyTemp = Join-Path $nginxTempDir 'client_body_temp'
 $proxyTemp = Join-Path $nginxTempDir 'proxy_temp'
 if (-not (Test-Path $clientBodyTemp)) { New-Item -ItemType Directory -Path $clientBodyTemp -Force | Out-Null }
-if (-not (Test-Path $proxyTemp))      { New-Item -ItemType Directory -Path $proxyTemp -Force | Out-Null }
+if (-not (Test-Path $proxyTemp)) { New-Item -ItemType Directory -Path $proxyTemp -Force | Out-Null }
 
 # Try to relax permissions so nginx can create/modify files under the temp dir.
 try {
     & icacls $nginxTempDir /grant "Everyone:(OI)(CI)F" /T | Out-Null
-} catch {
+}
+catch {
     # Ignore permission tool failures; best-effort only.
 }
 
 # Render a temporary nginx config by replacing __GATEWAY_ROOT__ with the
 # actual project root path (forward slashes — nginx uses Unix-style paths).
 $rawNginxConf = Get-Content -Path "$nginxDir\nginx.conf" -Raw
-$nginxRoot   = $ROOT -replace '\\', '/'
+$nginxRoot = $ROOT -replace '\\', '/'
 $finalNginxConf = $rawNginxConf.Replace('__GATEWAY_ROOT__', $nginxRoot)
-$tempNginxConf  = "$env:TEMP\nginx_runtime_config.conf"
+$tempNginxConf = "$env:TEMP\nginx_runtime_config.conf"
 # NOTE: Nginx's config parser rejects a UTF-8 BOM (treats it as part of the
 # first directive name, e.g. "events" becomes "\ufeffevents"). Write BOM-less UTF-8.
 [System.IO.File]::WriteAllText($tempNginxConf, $finalNginxConf, (New-Object System.Text.UTF8Encoding($false)))
@@ -399,10 +408,10 @@ Write-Host "Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk
 # regardless of how many process layers sit underneath.
 # Require N consecutive failed checks before declaring the service down,
 # to absorb brief blips (e.g. a shim handing off to its worker).
-$maxMissCount   = 3
-$liteLLMMisses  = 0
+$maxMissCount = 3
+$liteLLMMisses = 0
 $injectorMisses = 0
-$nginxMisses    = 0
+$nginxMisses = 0
 
 try {
     while ($true) {
@@ -414,13 +423,13 @@ try {
         # (e.g. left behind by a racing second start.ps1 instance before the
         # mutex guard existed) has taken over one of our ports while our own
         # tracked process silently failed to bind it.
-        $liteLLMUp  = Test-PortOwnedBySelf -Port 8000
+        $liteLLMUp = Test-PortOwnedBySelf -Port 8000
         $injectorUp = Test-PortOwnedBySelf -Port 8100
-        $nginxUp    = Test-PortOwnedBySelf -Port 443
+        $nginxUp = Test-PortOwnedBySelf -Port 443
 
-        if ($liteLLMUp)  { $liteLLMMisses  = 0 } else { $liteLLMMisses++;  Write-SvcLog "LiteLLM port 8000 not owned by our own process tree (miss $liteLLMMisses/$maxMissCount)" }
+        if ($liteLLMUp) { $liteLLMMisses = 0 } else { $liteLLMMisses++; Write-SvcLog "LiteLLM port 8000 not owned by our own process tree (miss $liteLLMMisses/$maxMissCount)" }
         if ($injectorUp) { $injectorMisses = 0 } else { $injectorMisses++; Write-SvcLog "Injector port 8100 not owned by our own process tree (miss $injectorMisses/$maxMissCount)" }
-        if ($nginxUp)    { $nginxMisses    = 0 } else { $nginxMisses++;    Write-SvcLog "Nginx port 443 not owned by our own process tree (miss $nginxMisses/$maxMissCount)" }
+        if ($nginxUp) { $nginxMisses = 0 } else { $nginxMisses++; Write-SvcLog "Nginx port 443 not owned by our own process tree (miss $nginxMisses/$maxMissCount)" }
 
         if ($liteLLMMisses -ge $maxMissCount -or $injectorMisses -ge $maxMissCount -or $nginxMisses -ge $maxMissCount) {
             Write-SvcLog "Service unhealthy: LiteLLM(8000) up=$liteLLMUp misses=$liteLLMMisses, Injector(8100) up=$injectorUp misses=$injectorMisses, Nginx(443) up=$nginxUp misses=$nginxMisses"
@@ -433,7 +442,7 @@ finally {
     # Kill the full process trees (not just the top-level shim PIDs) so no
     # descendant (e.g. the real uvicorn worker several forks below litellm.exe)
     # is left running as an orphan.
-    if (-not $nginxProc.HasExited)  { $nginxProc.CloseMainWindow() | Out-Null; Start-Sleep 2 }
+    if (-not $nginxProc.HasExited) { $nginxProc.CloseMainWindow() | Out-Null; Start-Sleep 2 }
     Stop-ProcessTree -RootProcessId $nginxProc.Id
     Stop-ProcessTree -RootProcessId $injectorProc.Id
     Stop-ProcessTree -RootProcessId $liteLLMProc.Id
@@ -441,8 +450,8 @@ finally {
     # case the tracked launcher PID had already exited while a descendant
     # kept the port bound.
     Get-NetTCPConnection -LocalPort 8000, 8100, 443 -ErrorAction SilentlyContinue |
-        ForEach-Object OwningProcess | Select-Object -Unique |
-        ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }
+    ForEach-Object OwningProcess | Select-Object -Unique |
+    ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }
     Write-SvcLog "=== Stopped ==="
     Write-Host "=== Stopped ==="
     $singleInstanceMutex.ReleaseMutex()
