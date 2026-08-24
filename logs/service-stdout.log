@@ -250,3 +250,299 @@ Nginx PID=1976
 Gateway ready.  URL: https://llm-gateway.localhost
 Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'
 === Stopped ===
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=84208
+ERROR: LiteLLM failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=85360
+ERROR: LiteLLM failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=73584
+ERROR: LiteLLM failed to start
+=== Starting service ===
+Starting LiteLLM...
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=68320
+ERROR: LiteLLM failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=68284
+ERROR: LiteLLM failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=79408
+ERROR: LiteLLM failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=84652
+ERROR: LiteLLM failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=76304
+ERROR: LiteLLM failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=82604
+ERROR: LiteLLM failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=16088
+ERROR: LiteLLM failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=83012
+ERROR: LiteLLM failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=83748
+ERROR: LiteLLM failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=86736
+ERROR: LiteLLM failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=85208
+ERROR: LiteLLM failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=83792
+ERROR: LiteLLM failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=85848
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+Another instance of start.ps1 is already running. Exiting without making changes.
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=91244
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=91296
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=64328
+ERROR: Nginx failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=82624
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=84288
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=77904
+ERROR: Nginx failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=88852
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=92016
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=79240
+ERROR: Nginx failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=86000
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=91320
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=72248
+ERROR: Nginx failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=89252
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=83740
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=86856
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=90552
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=91440
+ERROR: Nginx failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=91980
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=88776
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=85996
+ERROR: Nginx failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=88124
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=91276
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=81184
+ERROR: Nginx failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=88616
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=73100
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=87264
+ERROR: Nginx failed to start
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=83588
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=91896
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=75084
+Gateway ready.  URL: https://llm-gateway.localhost
+Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'
+=== Stopped ===
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=72156
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=83512
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=83104
+Gateway ready.  URL: https://llm-gateway.localhost
+Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'
+=== Stopped ===
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=87676
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=87712
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=89268
+Gateway ready.  URL: https://llm-gateway.localhost
+Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'
+=== Stopped ===
+=== Starting service ===
+Starting LiteLLM...
+LiteLLM PID=82200
+LiteLLM ready on port 8000
+Starting injector...
+Injector PID=77904
+Injector ready on port 8100
+Starting Nginx...
+Nginx PID=88264
+Gateway ready.  URL: https://llm-gateway.localhost
+Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'

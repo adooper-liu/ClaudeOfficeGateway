@@ -202,7 +202,23 @@ if ($SkipCert) {
 }
 
 # ---------------------------------------------------------------
-# 4. 注册 / 重建 Windows 服务
+# 4. 准备 Nginx 临时目录
+# ---------------------------------------------------------------
+Write-Step "准备 Nginx 临时目录"
+$nginxTempDir = Join-Path $ROOT "nginx\temp"
+$clientBodyTemp = Join-Path $nginxTempDir "client_body_temp"
+$proxyTemp = Join-Path $nginxTempDir "proxy_temp"
+New-Item -ItemType Directory -Path $clientBodyTemp -Force | Out-Null
+New-Item -ItemType Directory -Path $proxyTemp -Force | Out-Null
+try {
+    & icacls $nginxTempDir /grant "Everyone:(OI)(CI)F" /T | Out-Null
+} catch {
+    Write-Warn2 "无法设置 Nginx 临时目录权限，将继续使用现有权限。"
+}
+Write-Ok "Nginx 临时目录已就绪: $nginxTempDir"
+
+# ---------------------------------------------------------------
+# 5. 注册 / 重建 Windows 服务
 # ---------------------------------------------------------------
 if ($SkipService) {
     Write-Host "`n(已跳过服务注册 -SkipService，之后可手动运行: .\setup-service.ps1)"
@@ -216,7 +232,7 @@ if ($SkipService) {
 }
 
 # ---------------------------------------------------------------
-# 5. 探活验证
+# 6. 探活验证
 # ---------------------------------------------------------------
 Write-Step "验证网关是否可用"
 Start-Sleep -Seconds 5

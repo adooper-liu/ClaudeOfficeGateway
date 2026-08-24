@@ -23,3 +23,14 @@
 2026/08/13 17:10:11 [emerg] 16628#29036: directive "server" has no opening "{" in C:\Users\adoop\AppData\Local\Temp\nginx_runtime_config.conf:8
 2026/08/13 17:28:53 [emerg] 9864#12580: directive "server" has no opening "{" in C:\Users\adoop\AppData\Local\Temp\nginx_runtime_config.conf:8
 2026/08/13 18:14:03 [emerg] 24800#29348: directive "server" has no opening "{" in C:\Users\adoop\AppData\Local\Temp\nginx_runtime_config.conf:8
+2026/08/18 13:56:46 [emerg] 86932#74528: CreateDirectory() "D:\ClaudeOfficeGateway\nginx/temp/client_body_temp" failed (3: The system cannot find the path specified)
+2026/08/18 13:56:59 [emerg] 81104#23516: CreateDirectory() "D:\ClaudeOfficeGateway\nginx/temp/client_body_temp" failed (3: The system cannot find the path specified)
+2026/08/18 13:59:18 [emerg] 84348#81492: CreateDirectory() "D:\ClaudeOfficeGateway\nginx/temp/client_body_temp" failed (3: The system cannot find the path specified)
+2026/08/20 15:33:08 [emerg] 64328#82120: CreateDirectory() "D:\ClaudeOfficeGateway\nginx/temp/client_body_temp" failed (3: The system cannot find the path specified)
+2026/08/20 15:34:18 [emerg] 77904#84440: CreateDirectory() "D:\ClaudeOfficeGateway\nginx/temp/client_body_temp" failed (3: The system cannot find the path specified)
+2026/08/20 15:35:28 [emerg] 79240#90672: CreateDirectory() "D:\ClaudeOfficeGateway\nginx/temp/client_body_temp" failed (3: The system cannot find the path specified)
+2026/08/20 15:36:32 [emerg] 72248#92056: CreateDirectory() "D:\ClaudeOfficeGateway\nginx/temp/client_body_temp" failed (3: The system cannot find the path specified)
+2026/08/20 15:38:13 [emerg] 91440#73660: CreateDirectory() "D:\ClaudeOfficeGateway\nginx/temp/client_body_temp" failed (3: The system cannot find the path specified)
+2026/08/20 15:39:17 [emerg] 85996#91744: CreateDirectory() "D:\ClaudeOfficeGateway\nginx/temp/client_body_temp" failed (3: The system cannot find the path specified)
+2026/08/20 15:40:22 [emerg] 81184#80504: CreateDirectory() "D:\ClaudeOfficeGateway\nginx/temp/client_body_temp" failed (3: The system cannot find the path specified)
+2026/08/20 15:41:27 [emerg] 87264#84624: CreateDirectory() "D:\ClaudeOfficeGateway\nginx/temp/client_body_temp" failed (3: The system cannot find the path specified)

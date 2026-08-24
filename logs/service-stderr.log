@@ -34,3 +34,171 @@ Start-Process : 无法运行此命令，因为“RedirectStandardOutput”和“RedirectStanda
     + CategoryInfo          : InvalidOperation: (:) [Start-Process]，InvalidOperationException
     + FullyQualifiedErrorId : InvalidOperationException,Microsoft.PowerShell.Commands.StartProcessCommand
  
+LiteLLM did not listen on 8000 within 30s
+所在位置 D:\ClaudeOfficeGateway\start.ps1:255 字符: 5
++     throw "LiteLLM did not listen on 8000 within ${maxWait}s"
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (LiteLLM did not...8000 within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : LiteLLM did not listen on 8000 within 30s
+ 
+LiteLLM did not listen on 8000 within 30s
+所在位置 D:\ClaudeOfficeGateway\start.ps1:255 字符: 5
++     throw "LiteLLM did not listen on 8000 within ${maxWait}s"
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (LiteLLM did not...8000 within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : LiteLLM did not listen on 8000 within 30s
+ 
+LiteLLM did not listen on 8000 within 30s
+所在位置 D:\ClaudeOfficeGateway\start.ps1:255 字符: 5
++     throw "LiteLLM did not listen on 8000 within ${maxWait}s"
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (LiteLLM did not...8000 within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : LiteLLM did not listen on 8000 within 30s
+ 
+Start-Process : 由于出现以下错误，无法运行此命令: 另一个程序正在使用此文件，进程无法访问。。
+所在位置 D:\ClaudeOfficeGateway\start.ps1:234 字符: 16
++ ... teLLMProc = Start-Process -FilePath $liteLLMExe -ArgumentList $liteLL ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [Start-Process]，InvalidOperationException
+    + FullyQualifiedErrorId : InvalidOperationException,Microsoft.PowerShell.Commands.StartProcessCommand
+ 
+LiteLLM did not listen on 8000 within 30s
+所在位置 D:\ClaudeOfficeGateway\start.ps1:255 字符: 5
++     throw "LiteLLM did not listen on 8000 within ${maxWait}s"
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (LiteLLM did not...8000 within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : LiteLLM did not listen on 8000 within 30s
+ 
+LiteLLM did not listen on 8000 within 30s
+所在位置 D:\ClaudeOfficeGateway\start.ps1:255 字符: 5
++     throw "LiteLLM did not listen on 8000 within ${maxWait}s"
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (LiteLLM did not...8000 within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : LiteLLM did not listen on 8000 within 30s
+ 
+LiteLLM did not listen on 8000 within 30s
+所在位置 D:\ClaudeOfficeGateway\start.ps1:255 字符: 5
++     throw "LiteLLM did not listen on 8000 within ${maxWait}s"
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (LiteLLM did not...8000 within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : LiteLLM did not listen on 8000 within 30s
+ 
+LiteLLM did not listen on 8000 within 30s
+所在位置 D:\ClaudeOfficeGateway\start.ps1:255 字符: 5
++     throw "LiteLLM did not listen on 8000 within ${maxWait}s"
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (LiteLLM did not...8000 within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : LiteLLM did not listen on 8000 within 30s
+ 
+LiteLLM did not listen on 8000 within 30s
+所在位置 D:\ClaudeOfficeGateway\start.ps1:255 字符: 5
++     throw "LiteLLM did not listen on 8000 within ${maxWait}s"
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (LiteLLM did not...8000 within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : LiteLLM did not listen on 8000 within 30s
+ 
+LiteLLM did not listen on 8000 within 30s
+所在位置 D:\ClaudeOfficeGateway\start.ps1:255 字符: 5
++     throw "LiteLLM did not listen on 8000 within ${maxWait}s"
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (LiteLLM did not...8000 within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : LiteLLM did not listen on 8000 within 30s
+ 
+LiteLLM did not listen on 8000 within 30s
+所在位置 D:\ClaudeOfficeGateway\start.ps1:255 字符: 5
++     throw "LiteLLM did not listen on 8000 within ${maxWait}s"
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (LiteLLM did not...8000 within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : LiteLLM did not listen on 8000 within 30s
+ 
+LiteLLM did not listen on 8000 within 30s
+所在位置 D:\ClaudeOfficeGateway\start.ps1:255 字符: 5
++     throw "LiteLLM did not listen on 8000 within ${maxWait}s"
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (LiteLLM did not...8000 within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : LiteLLM did not listen on 8000 within 30s
+ 
+LiteLLM did not listen on 8000 within 30s
+所在位置 D:\ClaudeOfficeGateway\start.ps1:255 字符: 5
++     throw "LiteLLM did not listen on 8000 within ${maxWait}s"
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (LiteLLM did not...8000 within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : LiteLLM did not listen on 8000 within 30s
+ 
+LiteLLM did not listen on 8000 within 30s
+所在位置 D:\ClaudeOfficeGateway\start.ps1:255 字符: 5
++     throw "LiteLLM did not listen on 8000 within ${maxWait}s"
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (LiteLLM did not...8000 within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : LiteLLM did not listen on 8000 within 30s
+ 
+LiteLLM did not listen on 8000 within 30s
+所在位置 D:\ClaudeOfficeGateway\start.ps1:255 字符: 5
++     throw "LiteLLM did not listen on 8000 within ${maxWait}s"
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (LiteLLM did not...8000 within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : LiteLLM did not listen on 8000 within 30s
+ 
+LiteLLM did not listen on 8000 within 30s
+所在位置 D:\ClaudeOfficeGateway\start.ps1:255 字符: 5
++     throw "LiteLLM did not listen on 8000 within ${maxWait}s"
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (LiteLLM did not...8000 within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : LiteLLM did not listen on 8000 within 30s
+ 
+Nginx did not bind port 443 (as our own process) within 30s
+所在位置 D:\ClaudeOfficeGateway\start.ps1:362 字符: 5
++     throw "Nginx did not bind port 443 (as our own process) within ${ ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Nginx did not b...ess) within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : Nginx did not bind port 443 (as our own process) within 30s
+ 
+Nginx did not bind port 443 (as our own process) within 30s
+所在位置 D:\ClaudeOfficeGateway\start.ps1:362 字符: 5
++     throw "Nginx did not bind port 443 (as our own process) within ${ ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Nginx did not b...ess) within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : Nginx did not bind port 443 (as our own process) within 30s
+ 
+Nginx did not bind port 443 (as our own process) within 30s
+所在位置 D:\ClaudeOfficeGateway\start.ps1:362 字符: 5
++     throw "Nginx did not bind port 443 (as our own process) within ${ ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Nginx did not b...ess) within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : Nginx did not bind port 443 (as our own process) within 30s
+ 
+Nginx did not bind port 443 (as our own process) within 30s
+所在位置 D:\ClaudeOfficeGateway\start.ps1:362 字符: 5
++     throw "Nginx did not bind port 443 (as our own process) within ${ ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Nginx did not b...ess) within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : Nginx did not bind port 443 (as our own process) within 30s
+ 
+Nginx did not bind port 443 (as our own process) within 30s
+所在位置 D:\ClaudeOfficeGateway\start.ps1:362 字符: 5
++     throw "Nginx did not bind port 443 (as our own process) within ${ ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Nginx did not b...ess) within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : Nginx did not bind port 443 (as our own process) within 30s
+ 
+Nginx did not bind port 443 (as our own process) within 30s
+所在位置 D:\ClaudeOfficeGateway\start.ps1:362 字符: 5
++     throw "Nginx did not bind port 443 (as our own process) within ${ ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Nginx did not b...ess) within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : Nginx did not bind port 443 (as our own process) within 30s
+ 
+Nginx did not bind port 443 (as our own process) within 30s
+所在位置 D:\ClaudeOfficeGateway\start.ps1:362 字符: 5
++     throw "Nginx did not bind port 443 (as our own process) within ${ ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Nginx did not b...ess) within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : Nginx did not bind port 443 (as our own process) within 30s
+ 
+Nginx did not bind port 443 (as our own process) within 30s
+所在位置 D:\ClaudeOfficeGateway\start.ps1:362 字符: 5
++     throw "Nginx did not bind port 443 (as our own process) within ${ ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Nginx did not b...ess) within 30s:String) [], RuntimeException
+    + FullyQualifiedErrorId : Nginx did not bind port 443 (as our own process) within 30s
+ 

@@ -143,7 +143,7 @@ GATEWAY_ENABLE_SKILLS     （默认 1）
 | ----------------------- | -------------------- | ------------------------------------------------------------ |
 | `--max_tokens`          | 4096                 | 默认 512 太小：推理类请求的思考过程会先耗光预算，导致 `stop_reason=max_tokens` 且 `content` 为空（客户端表现为"无响应/连接错误"）。仅在客户端未显式带 `max_tokens` 时生效。 |
 | `--request_timeout`     | 180                  | 复杂推理响应慢。                                             |
-| Nginx `proxy_*_timeout` | 220s                 | 必须 ≥ LiteLLM 的 `--request_timeout`，否则 Nginx 先于 LiteLLM 主动断开，客户端收到"连接错误"（Nginx 默认仅 60s）。 |
+| `proxy_*_timeout` | 220s                 | 必须 ≥ LiteLLM 的 `--request_timeout`，否则 Nginx 先于 LiteLLM 主动断开，客户端收到"连接错误"（Nginx 默认仅 60s）。 |
 | `proxy_buffering off`   | —                    | 关闭响应缓冲，允许流式（SSE）边生成边转发。                  |
 | `--debug` 陷阱          | `$env:DEBUG = $null` | 全局 `DEBUG=release` 会被 LiteLLM 误解析为 `--debug release` 然后 abort，清掉再启。 |
 

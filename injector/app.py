@@ -960,6 +960,17 @@ async def proxy(request: Request, full_path: str):
                 status_code, final_message = await _run_client_tool_loop(payload, forward_headers, executors)
                 return JSONResponse(final_message, status_code=status_code, headers=_CORS_HEADERS)
 
+            # Ensure upstream receives a sensible default for `max_tokens` when
+            # the client did not provide one. Some upstream handlers (litellm
+            # versions) require this parameter and will raise a 500 if missing.
+            # Allow an environment override via GATEWAY_DEFAULT_MAX_TOKENS.
+            if isinstance(payload, dict) and "max_tokens" not in payload:
+                try:
+                    default_max = int(os.environ.get("GATEWAY_DEFAULT_MAX_TOKENS", "4096"))
+                except Exception:
+                    default_max = 4096
+                payload["max_tokens"] = default_max
+
             body = json.dumps(payload).encode("utf-8")
 
     upstream_req = _http_client.build_request(

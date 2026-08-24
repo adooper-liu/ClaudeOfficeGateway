@@ -231,9 +231,26 @@ if (-not (Test-Path $liteLLMExe)) {
     & $ROOT\litellm\venv\Scripts\python.exe -m pip install -q --disable-pip-version-check litellm
 }
 
-$liteLLMProc = Start-Process -FilePath $liteLLMExe -ArgumentList $liteLLMArgs -PassThru -WindowStyle Hidden
-Write-SvcLog "LiteLLM PID=$($liteLLMProc.Id)"
-Write-Host "LiteLLM PID=$($liteLLMProc.Id)"
+# Start LiteLLM with a small retry loop to handle transient file-locks or
+# Start-Process failures that can occur under the service account.
+$liteLLMProc = $null
+$attempt = 0
+$maxAttempts = 3
+while (-not $liteLLMProc -and $attempt -lt $maxAttempts) {
+    $attempt++
+    try {
+        $liteLLMProc = Start-Process -FilePath $liteLLMExe -ArgumentList $liteLLMArgs -PassThru -WindowStyle Hidden
+        Write-SvcLog "LiteLLM PID=$($liteLLMProc.Id)"
+        Write-Host "LiteLLM PID=$($liteLLMProc.Id)"
+    } catch {
+        Write-SvcLog "LiteLLM Start-Process attempt $attempt failed: $($_.Exception.Message)" "warn"
+        Start-Sleep -Seconds (2 * $attempt)
+        if ($attempt -ge $maxAttempts) {
+            Write-SvcLog "LiteLLM Start-Process failed after $maxAttempts attempts" "ERROR"
+            throw
+        }
+    }
+}
 
 # Poll until port 8000 is bound by a process WE just started — not merely
 # "something is listening", which could be an unrelated orphan left over
@@ -266,12 +283,35 @@ $injectorArgs   = "-m uvicorn app:app --app-dir `"$ROOT\injector`" --host 127.0.
 $env:GATEWAY_UPSTREAM = "http://127.0.0.1:8000"
 # Hidden Start-Process 默认把崩溃栈吞掉。injector 若在 import 阶段就挂（例如
 # 模块加载方式不对），端口永远不会绑上，日志里只剩一句 "failed to start"。
-$injectorUvicornErr = "$ROOT\logs\injector-uvicorn.err.log"
-$injectorUvicornOut = "$ROOT\logs\injector-uvicorn.out.log"
+# Use unique per-launch log files to avoid collisions in service contexts
+$ts = (Get-Date).ToString("yyyyMMdd-HHmmss-fff")
+$injectorUvicornErr = "$ROOT\logs\injector-uvicorn.err.$ts.log"
+$injectorUvicornOut = "$ROOT\logs\injector-uvicorn.out.$ts.log"
 
-$injectorProc = Start-Process -FilePath $injectorPython -ArgumentList $injectorArgs -PassThru -WindowStyle Hidden -RedirectStandardError $injectorUvicornErr -RedirectStandardOutput $injectorUvicornOut
-Write-SvcLog "Injector PID=$($injectorProc.Id)"
-Write-Host "Injector PID=$($injectorProc.Id)"
+# Ensure the two redirection targets are never the same (Start-Process errors
+# when RedirectStandardOutput and RedirectStandardError point to identical paths)
+if ($injectorUvicornErr -eq $injectorUvicornOut) {
+    $injectorUvicornOut = "$injectorUvicornOut.out"
+}
+
+try {
+    $injectorProc = Start-Process -FilePath $injectorPython -ArgumentList $injectorArgs -PassThru -WindowStyle Hidden -RedirectStandardError $injectorUvicornErr -RedirectStandardOutput $injectorUvicornOut
+    Write-SvcLog "Injector PID=$($injectorProc.Id)"
+    Write-Host "Injector PID=$($injectorProc.Id)"
+} catch [System.InvalidOperationException] {
+    # On some Windows service contexts Start-Process does not allow
+    # RedirectStandardOutput/RedirectStandardError. Fall back to a plain
+    # Start-Process without redirection so the service can continue.
+    Write-SvcLog "Start-Process with redirect unsupported in this context — retrying without redirection" "warn"
+    try {
+        $injectorProc = Start-Process -FilePath $injectorPython -ArgumentList $injectorArgs -PassThru -WindowStyle Hidden
+        Write-SvcLog "Injector PID=$($injectorProc.Id) (launched without redirection)"
+        Write-Host "Injector PID=$($injectorProc.Id) (launched without redirection)"
+    } catch {
+        Write-SvcLog "Injector Start-Process failed even without redirection: $($_.Exception.Message)" "ERROR"
+        throw
+    }
+}
 
 $waited = 0
 while ($waited -lt $maxWait -and -not (Test-PortOwnedBySelf -Port 8100)) {
@@ -293,6 +333,25 @@ if ($waited -lt $maxWait) {
 Write-SvcLog "Starting Nginx..."
 Write-Host "Starting Nginx..."
 $nginxDir = "$ROOT\nginx"
+
+# Ensure nginx temp directories exist (client_body_temp, proxy_temp)
+# Nginx may attempt to create these at runtime; on Windows the process
+# can fail if the parent temp dir doesn't exist or lacks permissions.
+$nginxTempDir = Join-Path $nginxDir 'temp'
+if (-not (Test-Path $nginxTempDir)) {
+    New-Item -ItemType Directory -Path $nginxTempDir -Force | Out-Null
+}
+$clientBodyTemp = Join-Path $nginxTempDir 'client_body_temp'
+$proxyTemp = Join-Path $nginxTempDir 'proxy_temp'
+if (-not (Test-Path $clientBodyTemp)) { New-Item -ItemType Directory -Path $clientBodyTemp -Force | Out-Null }
+if (-not (Test-Path $proxyTemp))      { New-Item -ItemType Directory -Path $proxyTemp -Force | Out-Null }
+
+# Try to relax permissions so nginx can create/modify files under the temp dir.
+try {
+    & icacls $nginxTempDir /grant "Everyone:(OI)(CI)F" /T | Out-Null
+} catch {
+    # Ignore permission tool failures; best-effort only.
+}
 
 # Render a temporary nginx config by replacing __GATEWAY_ROOT__ with the
 # actual project root path (forward slashes — nginx uses Unix-style paths).
