@@ -1,2 +1,0 @@
-D:\ClaudeOfficeGateway\litellm\venv\Lib\site-packages\fastapi\openapi\utils.py:303: UserWarning: Duplicate Operation ID proxy__full_path__get for function proxy at D:\ClaudeOfficeGateway\injector\app.py
-  warnings.warn(message, stacklevel=1)

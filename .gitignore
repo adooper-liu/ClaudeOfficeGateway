@@ -1,0 +1,11 @@
+# Runtime logs
+*.log
+logs/
+nginx/logs/
+
+# Python bytecode and cache
+__pycache__/
+*.py[cod]
+
+# PID files
+*.pid

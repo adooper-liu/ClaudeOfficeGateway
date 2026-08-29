@@ -1,2 +1,0 @@
-13:40:29 - LiteLLM:WARNING: get_model_cost_map.py:454 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: The read operation timed out. Falling back to local backup.
-D:\ClaudeOfficeGateway\litellm\venv\Scripts\python.exe: No module named litellm.__main__; 'litellm' is a package and cannot be directly executed
