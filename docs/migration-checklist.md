@@ -22,7 +22,7 @@
 - [ ] 443 / 8000 / 8100 无 IIS、旧 Nginx 占用：
 
 ```powershell
-netstat -ano | findstr "LISTENING" | findstr ":443 :8000 :8100"
+netstat -ano | findstr "LISTENING" | findstr ":8443 :8000 :8100"
 ```
 
 - [ ] 准备 **管理员 PowerShell**（窗口标题须含「管理员」；`(miniconda3)` 提示 **≠** 已提权）
@@ -54,7 +54,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 | 检查项 | 期望 |
 |--------|------|
 | Service Status | `Running` |
-| :443 | UP，`nginx` |
+| :8443 | UP，`nginx` |
 | :8000 | UP，`python` |
 | :8100 | UP，`python` |
 | injector health | 200 |
@@ -116,7 +116,7 @@ Start-Sleep -Seconds 15
 
 | 项 | 值 |
 |----|-----|
-| Gateway URL | `https://llm-gateway.localhost` |
+| Gateway URL | `https://llm-gateway.localhost:8443` |
 | Token | `sk-office-gateway-test-key` |
 | API 格式 | Anthropic |
 | 鉴权头 | `x-api-key` |

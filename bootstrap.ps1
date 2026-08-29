@@ -169,7 +169,7 @@ if ($venvHealthy) {
 $liteLLMVersionLine = & "$VenvDir\Scripts\python.exe" -m pip show litellm 2>$null | Select-String "^Version:"
 Write-Ok "$liteLLMVersionLine"
 
-# Nginx 运行时目录（复制/换路径后常缺失，缺了 Nginx 绑不上 443）
+# Nginx 运行时目录（复制/换路径后常缺失，缺了 Nginx 绑不上 8443）
 foreach ($sub in @("client_body_temp", "proxy_temp", "fastcgi_temp", "uwsgi_temp", "scgi_temp")) {
     $dir = Join-Path "$ROOT\nginx\temp" $sub
     if (-not (Test-Path $dir)) {
@@ -240,7 +240,7 @@ if ($SkipService) {
     try {
         $svc = Get-Service -Name "ClaudeOfficeGateway" -ErrorAction Stop
         if ($svc.Status -eq "Running") {
-            $probe = & curl.exe -sk --max-time 8 -o NUL -w "%{http_code}" -H "x-api-key: sk-office-gateway-test-key" "https://llm-gateway.localhost/v1/models" 2>$null
+            $probe = & curl.exe -sk --max-time 8 -o NUL -w "%{http_code}" -H "x-api-key: sk-office-gateway-test-key" "https://llm-gateway.localhost:8443/v1/models" 2>$null
             $svcOk = ($probe -eq "200")
         }
     } catch { $svcOk = $false }
@@ -280,12 +280,12 @@ Start-Sleep -Seconds 5
 $probeOk = $false
 $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
 if ($curl) {
-    $code = & curl.exe -sk --max-time 15 -o NUL -w "%{http_code}" -H "x-api-key: sk-office-gateway-test-key" "https://llm-gateway.localhost/v1/models"
+    $code = & curl.exe -sk --max-time 15 -o NUL -w "%{http_code}" -H "x-api-key: sk-office-gateway-test-key" "https://llm-gateway.localhost:8443/v1/models"
     if ($code -eq "200") { $probeOk = $true }
     else { Write-Warn2 "curl 探活返回 HTTP $code" }
 } else {
     try {
-        $resp = Invoke-WebRequest -Uri "https://llm-gateway.localhost/v1/models" `
+        $resp = Invoke-WebRequest -Uri "https://llm-gateway.localhost:8443/v1/models" `
             -Headers @{ "x-api-key" = "sk-office-gateway-test-key" } `
             -TimeoutSec 15
         if ([int]$resp.StatusCode -eq 200) { $probeOk = $true }
@@ -302,7 +302,7 @@ if ($probeOk) {
 
 Write-Host "`n=================================================="
 Write-Host " 迁移完成！"
-Write-Host " Gateway URL : https://llm-gateway.localhost"
+Write-Host " Gateway URL : https://llm-gateway.localhost:8443"
 Write-Host " Token       : sk-office-gateway-test-key"
 Write-Host " Auth header : x-api-key"
 Write-Host "=================================================="

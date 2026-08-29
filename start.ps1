@@ -23,7 +23,7 @@ $ROOT = $PSScriptRoot
 # Single-instance guard. Observed in production: a sleep/wake cycle
 # (or any other trigger that fires start.ps1 twice in quick succession)
 # can race two copies of this script against each other. Both copies
-# try to clean up ports 8000/8100/443 and start their own LiteLLM/
+# try to clean up ports 8000/8100/8443 and start their own LiteLLM/
 # injector/Nginx — whichever process wins each port bind "sticks",
 # so the result can be a split-brain instance: e.g. LiteLLM+injector
 # from copy A, but Nginx from copy B, with only ONE of the two
@@ -182,7 +182,7 @@ function Stop-ProcessTree {
 function Get-ListeningPid {
     param([int]$Port)
     # netstat 比 Get-NetTCPConnection 稳：这台机器上后者会间歇返回空，造成
-    # "port never bound" / 健康检查误杀。匹配 ":$Port" 后面必须是空白，避免 :443 误配 :4430。
+    # "port never bound" / 健康检查误杀。匹配 ":$Port" 后面必须是空白，避免 :8443 误配 :84430。
     $needle = ":" + $Port
     $listenPattern = [regex]::Escape($needle) + "\s"
     foreach ($line in (netstat -ano)) {
@@ -387,20 +387,20 @@ Write-SvcLog "Starting Nginx..."
 Write-Host "Starting Nginx..."
 $nginxDir = "$ROOT\nginx"
 
-# Fail fast if 443 is already held by something that is not our leftover nginx.
-# Common on this machine: Steam++.Accelerator (Watt Toolkit) binds 0.0.0.0:443,
-# so curl to https://llm-gateway.localhost returns HTTP 500 from Steam++ and
-# start.ps1 would otherwise wait a full $maxWait then report a generic bind failure.
-$holder443 = Get-ListeningPid -Port 443
-if ($holder443) {
-    $holderProc = Get-Process -Id $holder443 -ErrorAction SilentlyContinue
+# Fail fast if 8443 is already held by something that is not our leftover nginx.
+# (Moved off 443 because Steam++.Accelerator / Watt Toolkit binds 0.0.0.0:443;
+#  the same guard now protects 8443 and fails fast instead of waiting a full
+#  $maxWait then reporting a generic bind failure.)
+$holder8443 = Get-ListeningPid -Port 8443
+if ($holder8443) {
+    $holderProc = Get-Process -Id $holder8443 -ErrorAction SilentlyContinue
     $holderName = if ($holderProc) { $holderProc.ProcessName } else { "?" }
     if ($holderName -ne "nginx") {
-        Write-SvcLog "Port 443 is held by $holderName PID=$holder443 — Nginx cannot bind. Stop that process (often Steam++.Accelerator / Watt Toolkit HTTPS accel) then restart the service." "ERROR"
-        Write-Host "ERROR: Port 443 is occupied by $holderName (PID $holder443). Stop it, then restart ClaudeOfficeGateway."
+        Write-SvcLog "Port 8443 is held by $holderName PID=$holder8443 — Nginx cannot bind. Stop that process (often Steam++.Accelerator / Watt Toolkit HTTPS accel) then restart the service." "ERROR"
+        Write-Host "ERROR: Port 8443 is occupied by $holderName (PID $holder8443). Stop it, then restart ClaudeOfficeGateway."
         Stop-ProcessTree -RootProcessId $liteLLMProc.Id
         Stop-ProcessTree -RootProcessId $injectorProc.Id
-        throw "Port 443 occupied by $holderName (PID $holder443)"
+        throw "Port 8443 occupied by $holderName (PID $holder8443)"
     }
 }
 
@@ -420,23 +420,23 @@ Write-SvcLog "Nginx PID=$($nginxProc.Id)"
 Write-Host "Nginx PID=$($nginxProc.Id)"
 
 $waited = 0
-while ($waited -lt $maxWait -and -not (Test-PortOwnedBySelf -Port 443)) {
+while ($waited -lt $maxWait -and -not (Test-PortOwnedBySelf -Port 8443)) {
     Start-Sleep -Seconds 1
     $waited++
 }
 if ($waited -ge $maxWait) {
-    Write-SvcLog "Nginx failed to start (port 443 never bound by our own process tree — likely already held by an unrelated process; check for a stray nginx.exe)" "ERROR"
+    Write-SvcLog "Nginx failed to start (port 8443 never bound by our own process tree — likely already held by an unrelated process; check for a stray nginx.exe)" "ERROR"
     Write-Host "ERROR: Nginx failed to start"
     Stop-ProcessTree -RootProcessId $liteLLMProc.Id
     Stop-ProcessTree -RootProcessId $injectorProc.Id
     Stop-ProcessTree -RootProcessId $nginxProc.Id
-    throw "Nginx did not bind port 443 (as our own process) within ${maxWait}s"
+    throw "Nginx did not bind port 8443 (as our own process) within ${maxWait}s"
 }
 
-Write-SvcLog "Gateway ready.  URL: https://llm-gateway.localhost"
-Write-Host "Gateway ready.  URL: https://llm-gateway.localhost"
-Write-SvcLog "Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'"
-Write-Host "Test: curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'"
+Write-SvcLog "Gateway ready.  URL: https://llm-gateway.localhost:8443"
+Write-Host "Gateway ready.  URL: https://llm-gateway.localhost:8443"
+Write-SvcLog "Test: curl https://llm-gateway.localhost:8443/v1/models -H 'x-api-key: sk-office-gateway-test-key'"
+Write-Host "Test: curl https://llm-gateway.localhost:8443/v1/models -H 'x-api-key: sk-office-gateway-test-key'"
 
 #----- Keep the service alive — poll actual port availability -----
 # NOTE: We intentionally do NOT rely on $liteLLMProc.HasExited here.
@@ -468,14 +468,14 @@ try {
         # tracked process silently failed to bind it.
         $liteLLMUp = Test-PortOwnedBySelf -Port 8000
         $injectorUp = Test-PortOwnedBySelf -Port 8100
-        $nginxUp = Test-PortOwnedBySelf -Port 443
+        $nginxUp = Test-PortOwnedBySelf -Port 8443
 
         if ($liteLLMUp) { $liteLLMMisses = 0 } else { $liteLLMMisses++; Write-SvcLog "LiteLLM port 8000 not owned by our own process tree (miss $liteLLMMisses/$maxMissCount)" }
         if ($injectorUp) { $injectorMisses = 0 } else { $injectorMisses++; Write-SvcLog "Injector port 8100 not owned by our own process tree (miss $injectorMisses/$maxMissCount)" }
-        if ($nginxUp) { $nginxMisses = 0 } else { $nginxMisses++; Write-SvcLog "Nginx port 443 not owned by our own process tree (miss $nginxMisses/$maxMissCount)" }
+        if ($nginxUp) { $nginxMisses = 0 } else { $nginxMisses++; Write-SvcLog "Nginx port 8443 not owned by our own process tree (miss $nginxMisses/$maxMissCount)" }
 
         if ($liteLLMMisses -ge $maxMissCount -or $injectorMisses -ge $maxMissCount -or $nginxMisses -ge $maxMissCount) {
-            Write-SvcLog "Service unhealthy: LiteLLM(8000) up=$liteLLMUp misses=$liteLLMMisses, Injector(8100) up=$injectorUp misses=$injectorMisses, Nginx(443) up=$nginxUp misses=$nginxMisses"
+            Write-SvcLog "Service unhealthy: LiteLLM(8000) up=$liteLLMUp misses=$liteLLMMisses, Injector(8100) up=$injectorUp misses=$injectorMisses, Nginx(8443) up=$nginxUp misses=$nginxMisses"
             throw "One service stopped listening — let the SCM restart the service"
         }
     }
@@ -490,15 +490,15 @@ finally {
     Stop-ProcessTree -RootProcessId $injectorProc.Id
     Stop-ProcessTree -RootProcessId $liteLLMProc.Id
     # Belt-and-braces: kill leftover workers on 8000/8100. Do NOT blindly kill
-    # whatever holds 443 — that is often Steam++.Accelerator, not nginx.
+    # whatever holds 8443 — don't kill a process we don't own.
     Get-NetTCPConnection -LocalPort 8000, 8100 -ErrorAction SilentlyContinue |
         ForEach-Object OwningProcess | Select-Object -Unique |
         ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }
-    $pid443 = Get-ListeningPid -Port 443
-    if ($pid443) {
-        $p443 = Get-Process -Id $pid443 -ErrorAction SilentlyContinue
-        if ($p443 -and $p443.ProcessName -eq "nginx") {
-            Stop-Process -Id $pid443 -Force -ErrorAction SilentlyContinue
+    $pid8443 = Get-ListeningPid -Port 8443
+    if ($pid8443) {
+        $p8443 = Get-Process -Id $pid8443 -ErrorAction SilentlyContinue
+        if ($p8443 -and $p8443.ProcessName -eq "nginx") {
+            Stop-Process -Id $pid8443 -Force -ErrorAction SilentlyContinue
         }
     }
     Write-SvcLog "=== Stopped ==="

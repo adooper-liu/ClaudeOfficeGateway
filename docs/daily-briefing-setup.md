@@ -74,7 +74,7 @@ litellm\venv\Scripts\python.exe tools\daily_briefing.py
 
 同样的记录也会写入 `logs/daily-briefing.log`。如果某一步失败，日志里会有明确的失败原因（网关未启动 / SMTP 认证失败 / 行情接口异常等），根据提示排查即可。
 
-> 注意：这一步依赖网关（`https://llm-gateway.localhost`）已经在运行中，即执行过 `start.ps1` 或 Windows 服务已启动。如果网关不可用，脚本会自动降级为"直接发送原始行情数据"，仍然能收到邮件，只是没有 AI 生成的摘要文案，并且邮件标题会带上"（降级）"标记。
+> 注意：这一步依赖网关（`https://llm-gateway.localhost:8443`）已经在运行中，即执行过 `start.ps1` 或 Windows 服务已启动。如果网关不可用，脚本会自动降级为"直接发送原始行情数据"，仍然能收到邮件，只是没有 AI 生成的摘要文案，并且邮件标题会带上"（降级）"标记。
 
 ## 第五步：注册定时任务
 
@@ -111,5 +111,5 @@ Get-Content C:\ClaudeOfficeGateway\logs\daily-briefing.log -Tail 50
 | 日志里 `SMTP 认证失败` | 应用密码错误，或账号未开启 SMTP AUTH | 重新生成应用密码；企业账号需管理员开启 SMTP AUTH |
 | 日志里 `缺少邮件发送所需的环境变量` | `setx` 设置后没有重启终端/任务 | 重新打开终端或重启电脑后再测试 |
 | 日志里 `收件人邮箱还是默认占位值` | 配置文件没改 | 编辑 `tools/daily_briefing_config.yaml` |
-| 邮件标题带"（降级）" | 网关调用失败（比如网关服务没启动） | 检查 `https://llm-gateway.localhost` 是否可访问，网关日志见 `logs/service.log` |
+| 邮件标题带"（降级）" | 网关调用失败（比如网关服务没启动） | 检查 `https://llm-gateway.localhost:8443` 是否可访问，网关日志见 `logs/service.log` |
 | 定时任务到点没触发 | 使用了默认的"仅登录时运行"，但电脑当时锁屏/未登录 | 改成"不管是否登录都运行"（见上文），或调整触发时间避开常见锁屏时段 |

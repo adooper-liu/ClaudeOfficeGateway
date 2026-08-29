@@ -34,7 +34,7 @@
 2. **Python 3.10–3.14**（含），安装时勾选 *Add python.exe to PATH*。  
    没有 Python 时 `bootstrap.ps1` 会直接退出并给出下载地址。
 3. **管理员 PowerShell**（导入根证书 + 注册 Windows 服务）。
-4. 本机 **443 / 8000 / 8100** 没被 IIS、其它 Nginx、旧网关占用。
+4. 本机 **8443 / 8000 / 8100** 没被 IIS、其它 Nginx、旧网关占用。
 5. 一个有效的 **DeepSeek API Key**（当前 `litellm/config.yaml` 走 `api.deepseek.com/anthropic`）。
 
 不需要：Visual Studio、WSL、Docker。
@@ -78,7 +78,7 @@ Compress-Archive -Path C:\ClaudeOfficeGateway\* -DestinationPath $env:USERPROFIL
 ### 迁移前 30 秒预检
 
 1. **管理员 PowerShell**（标题含「管理员」；`(miniconda3)` ≠ 管理员）
-2. **退出 Steam++** 或确认 443 空闲：`netstat -ano | findstr "LISTENING" | findstr ":443 "`
+2. **退出 Steam++** 或确认 443 空闲：`netstat -ano | findstr "LISTENING" | findstr ":8443 "`
 3. 准备好 **DeepSeek API Key**
 
 ### 安装
@@ -103,7 +103,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\status.ps1
 ```
 
-期望 **Verdict: OK**，且 `gateway /models 200`。若服务显示 Running 但 443 没在听，看 [`migration-checklist.md`](migration-checklist.md) 症状表，或管理员执行：
+期望 **Verdict: OK**，且 `gateway /models 200`。若服务显示 Running 但 8443 没在听，看 [`migration-checklist.md`](migration-checklist.md) 症状表，或管理员执行：
 
 ```powershell
 Restart-Service -Name ClaudeOfficeGateway -Force
@@ -114,7 +114,7 @@ Restart-Service -Name ClaudeOfficeGateway -Force
 
 | 项 | 值 |
 |---|---|
-| Gateway URL | `https://llm-gateway.localhost` |
+| Gateway URL | `https://llm-gateway.localhost:8443` |
 | Token | `sk-office-gateway-test-key` |
 | API 格式 | Anthropic |
 | 鉴权头 | `x-api-key` |

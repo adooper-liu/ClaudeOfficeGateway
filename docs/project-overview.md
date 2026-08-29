@@ -21,9 +21,9 @@
 ```
 ┌──────────────────┐
 │ Office 插件/     │  客户端看到的入口
-│ WebView2 浏览器   │  https://llm-gateway.localhost（Anthropic 兼容协议）
+│ WebView2 浏览器   │  https://llm-gateway.localhost:8443（Anthropic 兼容协议）
 └────────┬─────────┘
-         │ HTTPS:443（自签证书，已导入本机"受信任的根证书颁发机构"）
+         │ HTTPS:8443（自签证书，已导入本机"受信任的根证书颁发机构"）
          ▼
 ┌──────────────────┐
 │ Nginx            │  TLS 终止 + 反向代理；超时 220s（与 LiteLLM 对齐）
@@ -171,7 +171,7 @@ GATEWAY_ENABLE_SKILLS     （默认 1）
 
 | 项 | 值 | 说明 |
 |---|---|---|
-| 网关对外 URL | `https://llm-gateway.localhost` | 浏览器安全上下文必须 HTTPS |
+| 网关对外 URL | `https://llm-gateway.localhost:8443` | 浏览器安全上下文必须 HTTPS |
 | 自签 CA | `certs/ca-cert.pem` | **必须导入本机"受信任的根证书颁发机构"**，否则 WebView2/Office 拒连 |
 | Server 证书 | `certs/localhost.pem` + `localhost.key` | 由上面 CA 签发 |
 | 鉴权头 | `x-api-key: sk-office-gateway-test-key` | 即 LiteLLM `master_key` |

@@ -60,7 +60,7 @@ function Test-GatewayHttps {
     if (-not $curl) {
         return [pscustomobject]@{ Ok = $false; Status = 0; Error = "curl.exe not found" }
     }
-    $code = & curl.exe -sk --max-time 8 -o NUL -w "%{http_code}" -H "x-api-key: sk-office-gateway-test-key" "https://llm-gateway.localhost/v1/models"
+    $code = & curl.exe -sk --max-time 8 -o NUL -w "%{http_code}" -H "x-api-key: sk-office-gateway-test-key" "https://llm-gateway.localhost:8443/v1/models"
     $ok = ($code -eq "200")
     return [pscustomobject]@{ Ok = $ok; Status = $code; Error = $(if ($ok) { "" } else { "HTTP $code" }) }
 }
@@ -112,7 +112,7 @@ try {
 # --- Ports ---
 Write-Section "Ports"
 $ports = @(
-    @{ Port = 443;  Role = "Nginx (plugin HTTPS)" },
+    @{ Port = 8443;  Role = "Nginx (plugin HTTPS)" },
     @{ Port = 8000; Role = "LiteLLM" },
     @{ Port = 8100; Role = "Injector" }
 )
@@ -150,7 +150,7 @@ if ($lite.Ok) {
 
 $gw = Test-GatewayHttps
 if ($gw.Ok) {
-    Write-Host ("  gateway /models  {0}  HTTPS 443 reachable" -f $gw.Status)
+    Write-Host ("  gateway /models  {0}  HTTPS 8443 reachable" -f $gw.Status)
 } else {
     Write-Host ("  gateway /models  FAIL  {0}" -f $gw.Error)
 }
@@ -174,7 +174,7 @@ foreach ($log in $logs) {
 # --- Verdict ---
 Write-Section "Verdict"
 $svcRunning = $svc -and ($svc.Status -eq "Running")
-$allPorts = $portUp[443] -and $portUp[8000] -and $portUp[8100]
+$allPorts = $portUp[8443] -and $portUp[8000] -and $portUp[8100]
 $injOk = [bool]$inj.Ok
 
 if ($allPorts -and $injOk) {
@@ -183,7 +183,7 @@ if ($allPorts -and $injOk) {
 } elseif ($svcRunning -and -not $allPorts) {
     $verdict = "DEGRADED"
     $missing = @()
-    if (-not $portUp[443])  { $missing += "443/nginx" }
+    if (-not $portUp[8443])  { $missing += "8443/nginx" }
     if (-not $portUp[8000]) { $missing += "8000/litellm" }
     if (-not $portUp[8100]) { $missing += "8100/injector" }
     $detail = "Service is Running but missing: " + ($missing -join ", ") + ". This is the split-brain/crash-loop case that shows up in Office as Connection error."

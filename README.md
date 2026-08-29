@@ -21,9 +21,9 @@
 ```
 ┌──────────────────┐
 │ Office 插件/     │  客户端看到的入口
-│ WebView2 浏览器   │  https://llm-gateway.localhost（Anthropic 兼容协议）
+│ WebView2 浏览器   │  https://llm-gateway.localhost:8443（Anthropic 兼容协议）
 └────────┬─────────┘
-         │ HTTPS:443（自签证书，已导入本机"受信任的根证书颁发机构"）
+         │ HTTPS:8443（自签证书，已导入本机"受信任的根证书颁发机构"）
          ▼
 ┌──────────────────┐
 │ Nginx            │  TLS 终止 + 反向代理；超时 220s（与 LiteLLM 对齐）
@@ -173,7 +173,7 @@ GATEWAY_ENABLE_SKILLS     （默认 1）
 
 | 项           | 值                                      | 说明                                                         |
 | ------------ | --------------------------------------- | ------------------------------------------------------------ |
-| 网关对外 URL | `https://llm-gateway.localhost`         | 浏览器安全上下文必须 HTTPS                                   |
+| 网关对外 URL | `https://llm-gateway.localhost:8443`         | 浏览器安全上下文必须 HTTPS                                   |
 | 自签 CA      | `certs/ca-cert.pem`                     | **必须导入本机"受信任的根证书颁发机构"**，否则 WebView2/Office 拒连 |
 | Server 证书  | `certs/localhost.pem` + `localhost.key` | 由上面 CA 签发                                               |
 | 鉴权头       | `x-api-key: sk-office-gateway-test-key` | 即 LiteLLM `master_key`                                      |
@@ -195,7 +195,7 @@ GATEWAY_ENABLE_SKILLS     （默认 1）
 - [`docs/wrap-up.md`](./wrap-up.md) —— **收官说明：已交付能力 + 不要再砸时间的边界**
 - [`docs/gateway-skills.md`](./gateway-skills.md) —— 网关 skill 与插件自带 skill 的差异、何时该写/不该写
 - [`docs/migration-checklist.md`](./docs/migration-checklist.md) —— **迁移一次成功检查清单（2026-08-14 实战）**
-- [`docs/port-443-decision.md`](./docs/port-443-decision.md) —— **端口 443 决策记录：为什么不改、要改动哪几处**
+- [`docs/port-443-decision.md`](./docs/port-443-decision.md) —— **端口 443→8443 决策记录：已迁移（含清单）**
 - [`docs/portability.md`](./portability.md) —— 搬到另一台 Windows
 - [`docs/daily-briefing-setup.md`](./daily-briefing-setup.md) —— 每日股票简报（非主线）
 - `injector/app.py` 顶部职责注释 —— 改 injector 之前的必读

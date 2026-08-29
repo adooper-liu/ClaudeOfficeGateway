@@ -13,7 +13,7 @@
 
 | 项 | 值 |
 |---|---|
-| URL | `https://llm-gateway.localhost` |
+| URL | `https://llm-gateway.localhost:8443` |
 | Token | `sk-office-gateway-test-key` |
 | 格式 | Anthropic，头 `x-api-key` |
 

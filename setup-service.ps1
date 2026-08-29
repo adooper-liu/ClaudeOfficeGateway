@@ -301,7 +301,7 @@ Write-Host @"
 
 
 =====================
-Gateway URL:   https://llm-gateway.localhost
+Gateway URL:   https://llm-gateway.localhost:8443
 Token:         sk-office-gateway-test-key
 Auth header:   x-api-key
 API format:    anthropic
@@ -312,6 +312,6 @@ Models (via OpenRouter FREE tier):
   - claude-haiku-4-5   → Mistral Nemo (免费)
 
 Test with:
-  curl https://llm-gateway.localhost/v1/models -H 'x-api-key: sk-office-gateway-test-key'
+  curl https://llm-gateway.localhost:8443/v1/models -H 'x-api-key: sk-office-gateway-test-key'
 =====================
 "@
