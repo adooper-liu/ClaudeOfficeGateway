@@ -60,6 +60,41 @@ function Invoke-Nssm {
     }
 }
 
+function Test-ServiceRegistered {
+    param([string]$Name)
+    sc.exe query $Name 2>$null | Out-Null
+    return ($LASTEXITCODE -eq 0)
+}
+
+function Wait-ServiceRemoved {
+    param([string]$Name, [int]$TimeoutSec = 30)
+    $deadline = (Get-Date).AddSeconds($TimeoutSec)
+    while ((Get-Date) -lt $deadline) {
+        if (-not (Test-ServiceRegistered -Name $Name)) { return $true }
+        Start-Sleep -Seconds 1
+    }
+    return (-not (Test-ServiceRegistered -Name $Name))
+}
+
+function Set-NssmServiceConfig {
+    param([string]$Name, [string]$ProjectRoot)
+    Invoke-Nssm set $Name AppParameters "-NoProfile -ExecutionPolicy Bypass -File `"$ProjectRoot\start.ps1`"" | Out-Null
+    Invoke-Nssm set $Name AppDirectory $ProjectRoot | Out-Null
+    Invoke-Nssm set $Name DisplayName $svcDisplay | Out-Null
+    Invoke-Nssm set $Name Description $svcDesc | Out-Null
+    Invoke-Nssm set $Name Start SERVICE_AUTO_START | Out-Null
+    Invoke-Nssm set $Name ObjectName LocalSystem | Out-Null
+    Invoke-Nssm set $Name AppStdout "$ProjectRoot\logs\service-stdout.log" | Out-Null
+    Invoke-Nssm set $Name AppStderr "$ProjectRoot\logs\service-stderr.log" | Out-Null
+    Invoke-Nssm set $Name AppRotateFiles 1 | Out-Null
+    Invoke-Nssm set $Name AppRotateBytes 10485760 | Out-Null
+    Invoke-Nssm set $Name AppStopMethodConsole 15000 | Out-Null
+    Invoke-Nssm set $Name AppStopMethodWindow 5000 | Out-Null
+    Invoke-Nssm set $Name AppExit Default Restart | Out-Null
+    Invoke-Nssm set $Name AppRestartDelay 5000 | Out-Null
+    Invoke-Nssm set $Name AppThrottle 30000 | Out-Null
+}
+
 # ---------------------------------------------------------------
 # NOTE on why this uses NSSM instead of a bare New-Service/sc.exe
 # registration pointing straight at powershell.exe:
@@ -161,39 +196,31 @@ Remove-Item $infPath, "$tempDir\svclogon.sdb" -ErrorAction SilentlyContinue
 
 # Remove existing service registration if present (either NSSM- or
 # sc.exe-registered from a previous run of this script) before recreating it.
+Stop-Service $svcName -Force -ErrorAction SilentlyContinue
 Invoke-Nssm stop $svcName | Out-Null
 Invoke-Nssm remove $svcName confirm | Out-Null
 sc.exe delete $svcName 2>$null | Out-Null
-Start-Sleep -Seconds 1
+if (-not (Wait-ServiceRemoved -Name $svcName -TimeoutSec 30)) {
+    throw "Service $svcName is still registered after remove. Close services.msc if open, wait 30s, then re-run from an elevated (Administrator) PowerShell."
+}
 
 $installResult = Invoke-Nssm install $svcName "powershell.exe"
 if ($installResult.ExitCode -ne 0) {
-    throw "nssm install failed with exit code $($installResult.ExitCode): $($installResult.Output) — is `$nssmExe` a valid win64 build, and are you running this from an elevated (admin) PowerShell?"
+    if (Test-ServiceRegistered -Name $svcName) {
+        Write-Host "nssm install returned $($installResult.ExitCode) but service is already registered — updating NSSM config in place."
+        Set-NssmServiceConfig -Name $svcName -ProjectRoot $ROOT
+    } else {
+        $detail = ($installResult.Output -replace '\s+', ' ').Trim()
+        $hint = if ($installResult.ExitCode -eq 5) {
+            "Windows exit code 5 = access denied. Re-open PowerShell via Right-click -> Run as administrator (a conda/miniconda3 prompt is NOT admin). If you only need to set an API key and the gateway already works, run: [Environment]::SetEnvironmentVariable('LLM_GATEWAY_API_KEY','sk-...','Machine'); Restart-Service ClaudeOfficeGateway -Force"
+        } else {
+            "is `$nssmExe` a valid win64 build, and are you running from an elevated PowerShell?"
+        }
+        throw "nssm install failed with exit code $($installResult.ExitCode): $detail — $hint"
+    }
+} else {
+    Set-NssmServiceConfig -Name $svcName -ProjectRoot $ROOT
 }
-Invoke-Nssm set $svcName AppParameters "-NoProfile -ExecutionPolicy Bypass -File `"$ROOT\start.ps1`"" | Out-Null
-Invoke-Nssm set $svcName AppDirectory $ROOT | Out-Null
-Invoke-Nssm set $svcName DisplayName $svcDisplay | Out-Null
-Invoke-Nssm set $svcName Description $svcDesc | Out-Null
-Invoke-Nssm set $svcName Start SERVICE_AUTO_START | Out-Null
-Invoke-Nssm set $svcName ObjectName LocalSystem | Out-Null
-# start.ps1 already redirects litellm/nginx/injector's own output to their
-# respective log files; these two capture start.ps1's own stdout/stderr
-# (e.g. uncaught PowerShell errors) which would otherwise be lost.
-Invoke-Nssm set $svcName AppStdout "$ROOT\logs\service-stdout.log" | Out-Null
-Invoke-Nssm set $svcName AppStderr "$ROOT\logs\service-stderr.log" | Out-Null
-Invoke-Nssm set $svcName AppRotateFiles 1 | Out-Null
-Invoke-Nssm set $svcName AppRotateBytes 10485760 | Out-Null
-# On stop: NSSM sends Ctrl+C to start.ps1 first (which unwinds its try/finally
-# and cleans up litellm/nginx/injector), escalating to WM_CLOSE then a hard
-# kill if it doesn't exit within these windows. Even in the worst case (hard
-# kill before cleanup runs), start.ps1's own residual-cleanup-at-startup logic
-# self-heals on the next start by killing whatever is still bound to our ports.
-Invoke-Nssm set $svcName AppStopMethodConsole 15000 | Out-Null
-Invoke-Nssm set $svcName AppStopMethodWindow 5000 | Out-Null
-# Auto-restart on crash, mirroring the previous `sc failure ... restart/5000`.
-Invoke-Nssm set $svcName AppExit Default Restart | Out-Null
-Invoke-Nssm set $svcName AppRestartDelay 5000 | Out-Null
-Invoke-Nssm set $svcName AppThrottle 30000 | Out-Null
 
 Write-Host "Service $svcName registered via NSSM (running as LocalSystem)."
 
@@ -229,7 +256,9 @@ if (Test-Path $litellmPython) {
     $prevEap = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
     try {
-        & $litellmPython -m pip install -U "fastapi>=0.111" "uvicorn[standard]>=0.30" "starlette>=0.27" "trafilatura>=2.0" > $upgradeLog 2>&1
+        # FastAPI 0.140.7+ removed get_flat_dependant; LiteLLM 1.96.x proxy still
+        # imports it and dies at startup. Do not unbounded-upgrade fastapi/starlette.
+        & $litellmPython -m pip install -U "fastapi>=0.136.3,<0.140.7" "uvicorn[standard]>=0.30" "trafilatura>=2.0" > $upgradeLog 2>&1
     } catch {
         Write-Warning "pip invocation raised an exception (treating as non-fatal): $($_.Exception.Message)"
     } finally {

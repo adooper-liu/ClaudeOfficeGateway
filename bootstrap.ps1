@@ -9,10 +9,11 @@
       1. 检测本机可用的 Python（LiteLLM 要求 >=3.10, <3.15）
       2. 重建 litellm\venv 虚拟环境（旧的 venv 硬编码了原电脑的 Python 绝对路径，
          直接复制过来是无法运行的，必须删除重建）
-      3. 安装 LiteLLM 依赖
-      4. 把项目自带的自签名 CA 证书导入本机"受信任的根证书颁发机构"存储，
+      3. 安装 LiteLLM 依赖（`litellm[proxy]` + FastAPI pin + injector 包）
+      4. 创建 nginx\temp 运行时目录
+      5. 把项目自带的自签名 CA 证书导入本机"受信任的根证书颁发机构"存储，
          否则 Office/WebView2 会因为证书不受信任而拒绝连接网关
-      5. 调用 setup-service.ps1 注册 / 重建 Windows 服务
+      6. 调用 setup-service.ps1 注册 / 更新 Windows 服务（网关已 OK 且仅 -ApiKey 时跳过重装）
 
 .PARAMETER Force
     即使检测到现有虚拟环境可用，也强制删除重建。
@@ -153,8 +154,11 @@ if ($venvHealthy) {
 
     Write-Step "安装 LiteLLM 与 injector 依赖（需要联网，可能需要几分钟）"
     & "$VenvDir\Scripts\python.exe" -m pip install -q --disable-pip-version-check --upgrade pip
+    # LiteLLM 1.9x+ 把代理服务拆到 extra `proxy`：只装 `litellm` 时 `litellm.exe --config`
+    # 会在 import backoff/orjson/apscheduler 处直接退出，start.ps1 只能看到
+    # "port 8000 never bound"。必须装 `litellm[proxy]`。
     & "$VenvDir\Scripts\python.exe" -m pip install -q --disable-pip-version-check `
-        litellm "fastapi>=0.111" "uvicorn[standard]>=0.30" "starlette>=0.27" "trafilatura>=2.0" pyyaml
+        "litellm[proxy]" "fastapi>=0.136.3,<0.140.7" "uvicorn[standard]>=0.30" "trafilatura>=2.0" pyyaml
     if ($LASTEXITCODE -ne 0) {
         Write-Err2 "安装 Python 依赖失败，请检查网络连接后重新运行本脚本"
         exit 1
@@ -164,6 +168,14 @@ if ($venvHealthy) {
 
 $liteLLMVersionLine = & "$VenvDir\Scripts\python.exe" -m pip show litellm 2>$null | Select-String "^Version:"
 Write-Ok "$liteLLMVersionLine"
+
+# Nginx 运行时目录（复制/换路径后常缺失，缺了 Nginx 绑不上 443）
+foreach ($sub in @("client_body_temp", "proxy_temp", "fastcgi_temp", "uwsgi_temp", "scgi_temp")) {
+    $dir = Join-Path "$ROOT\nginx\temp" $sub
+    if (-not (Test-Path $dir)) {
+        New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    }
+}
 
 # ---------------------------------------------------------------
 # 3. 导入自签名 CA 证书到本机受信任的根证书颁发机构
@@ -222,6 +234,26 @@ Write-Ok "Nginx 临时目录已就绪: $nginxTempDir"
 # ---------------------------------------------------------------
 if ($SkipService) {
     Write-Host "`n(已跳过服务注册 -SkipService，之后可手动运行: .\setup-service.ps1)"
+} elseif ($ApiKey -and -not $ApiBase -and -not $Provider) {
+    # 网关已在跑、只是补 DeepSeek Key 时，不必删服务重装（容易触发 nssm exit 5）
+    $svcOk = $false
+    try {
+        $svc = Get-Service -Name "ClaudeOfficeGateway" -ErrorAction Stop
+        if ($svc.Status -eq "Running") {
+            $probe = & curl.exe -sk --max-time 8 -o NUL -w "%{http_code}" -H "x-api-key: sk-office-gateway-test-key" "https://llm-gateway.localhost/v1/models" 2>$null
+            $svcOk = ($probe -eq "200")
+        }
+    } catch { $svcOk = $false }
+    if ($svcOk) {
+        Write-Step "网关已在运行，仅写入 LLM_GATEWAY_API_KEY 并重启服务"
+        [Environment]::SetEnvironmentVariable("LLM_GATEWAY_API_KEY", $ApiKey, "Machine")
+        Restart-Service -Name "ClaudeOfficeGateway" -Force
+        Write-Ok "API Key 已写入系统环境变量，服务已重启"
+    } else {
+        Write-Step "注册 Windows 服务 (调用 setup-service.ps1)"
+        $setupArgs = @{ ServiceUser = $ServiceUser; ApiKey = $ApiKey }
+        & "$ROOT\setup-service.ps1" @setupArgs
+    }
 } else {
     Write-Step "注册 Windows 服务 (调用 setup-service.ps1)"
     $setupArgs = @{ ServiceUser = $ServiceUser }
@@ -229,6 +261,15 @@ if ($SkipService) {
     if ($ApiBase)  { $setupArgs["ApiBase"]  = $ApiBase }
     if ($Provider) { $setupArgs["Provider"] = $Provider }
     & "$ROOT\setup-service.ps1" @setupArgs
+}
+
+if (-not $ApiKey) {
+    $existingKey = [Environment]::GetEnvironmentVariable("LLM_GATEWAY_API_KEY", "Machine")
+    if (-not $existingKey) {
+        Write-Warn2 "未传入 -ApiKey，且系统环境变量 LLM_GATEWAY_API_KEY 为空。"
+        Write-Warn2 "进程起来后 /v1/models 可能可用，但转发到 DeepSeek 的对话会鉴权失败。"
+        Write-Warn2 "请用管理员 PowerShell 再执行: .\\bootstrap.ps1 -ApiKey `"sk-你的DeepSeek密钥`""
+    }
 }
 
 # ---------------------------------------------------------------

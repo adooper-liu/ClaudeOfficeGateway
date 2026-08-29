@@ -4,6 +4,9 @@
 > 真实形态是「复制项目文件夹 + 管理员跑一次 `bootstrap.ps1`」，再在 Office 插件里填网关地址。  
 > 不能做到：双击 MSI、绿色免安装、Mac/Linux、把 `venv` 原样拷过去就能跑。
 
+**一次成功检查清单（推荐打印/对照）：** [`docs/migration-checklist.md`](migration-checklist.md)  
+**Agent / 排障技能：** [`.cursor/skills/gateway-debugging-pitfalls/SKILL.md`](../.cursor/skills/gateway-debugging-pitfalls/SKILL.md)
+
 ---
 
 ## 评估（2026-08-14）
@@ -70,8 +73,18 @@ Compress-Archive -Path C:\ClaudeOfficeGateway\* -DestinationPath $env:USERPROFIL
 
 ## 一键安装（新电脑）
 
+> **2026-08-14 实战总结：** 完整踩坑表见 [`migration-checklist.md`](migration-checklist.md)。下面是最短路径。
+
+### 迁移前 30 秒预检
+
+1. **管理员 PowerShell**（标题含「管理员」；`(miniconda3)` ≠ 管理员）
+2. **退出 Steam++** 或确认 443 空闲：`netstat -ano | findstr "LISTENING" | findstr ":443 "`
+3. 准备好 **DeepSeek API Key**
+
+### 安装
+
 1. 解压/复制到任意目录，例如 `D:\ClaudeOfficeGateway`。
-2. 右键 **Windows PowerShell → 以管理员身份运行**（conda 的 `(base)` 提示不等于管理员）。
+2. 右键 **Windows PowerShell → 以管理员身份运行**。
 3. 执行（把密钥换成你的）：
 
 ```powershell
@@ -80,15 +93,17 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\bootstrap.ps1 -Force -ApiKey "sk-你的DeepSeek密钥"
 ```
 
-脚本会：检测 Python → 重建 venv → 安装 LiteLLM / FastAPI / uvicorn / trafilatura → 导入自签 CA → 调用 `setup-service.ps1` 用 NSSM 注册 `ClaudeOfficeGateway` 服务 → 用 `curl -k` 探活 `https://llm-gateway.localhost/v1/models`。
+脚本会：检测 Python → 重建 venv → 安装 **`litellm[proxy]`** + FastAPI（pin `<0.140.7`）+ injector 依赖 → 创建 **nginx\temp\*** → 导入自签 CA → 注册/更新 Windows 服务 → `curl -k` 探活。
 
-4. 无论探活是否立刻成功，再跑一次只读体检：
+> 若网关**已在跑**且探活 200，仅传 `-ApiKey` 时 bootstrap **不会删服务重装**，只写入系统环境变量并重启——避免 nssm exit 5。
+
+4. 体检（**必做**）：
 
 ```powershell
 .\status.ps1
 ```
 
-期望 **Verdict: OK**，且 `gateway /models 200`。若服务显示 Running 但 443 没在听，就是以前那种「服务绿、插件 Connection error」的分裂状态，按 `docs/gateway-skills.md` 无关，看 `.cursor/skills/gateway-debugging-pitfalls/SKILL.md` 或直接管理员执行：
+期望 **Verdict: OK**，且 `gateway /models 200`。若服务显示 Running 但 443 没在听，看 [`migration-checklist.md`](migration-checklist.md) 症状表，或管理员执行：
 
 ```powershell
 Restart-Service -Name ClaudeOfficeGateway -Force
@@ -148,13 +163,20 @@ cd D:\ClaudeOfficeGateway
 
 ## 一键流程覆盖不到、需要心里有数的点
 
-- **443 被占用**：公司电脑开了 IIS 或其它 HTTPS 服务时，Nginx 起不来。先改掉冲突，或停掉占用 443 的服务。
-- **`llm-gateway.localhost` 解析失败**（少见）：管理员记事本打开 `C:\Windows\System32\drivers\etc\hosts`，加一行 `127.0.0.1 llm-gateway.localhost`。
-- **证书过期**：`bootstrap.ps1` 会检查 `ca-cert.pem` 的 NotAfter；过期后本脚本**不会**重新签发，要自己用原签发流程换 `certs\` 再导入。
-- **PowerShell 5.1 探活**：旧版 `bootstrap.ps1` 用过 `-SkipCertificateCheck`（只有 PS7 才有）。现已改为 `curl.exe -k`。体检一律用 `.\status.ps1`。
-- **美股代码大小写**：`tools/stock_quote.py` 必须是当前仓库这一版（`usAAPL` 不能被压成 `usaapl`）。拷旧备份会把 bug 带回去。
-- **injector 依赖**：只装 `litellm`、不装 FastAPI/trafilatura 时，injector 会在 import 阶段就挂，443 永远起不来。现在 `bootstrap.ps1` 与 `setup-service.ps1` 都会装这几样。
-- **测试 Token 写死**：`sk-office-gateway-test-key` 是 LiteLLM `master_key`，本机网关用可以；若把 443 暴露到局域网，应先改 `litellm/config.yaml` 里的 `master_key` 并同步改插件 Token。
+完整 **症状 → 原因 → 处理** 表：[`migration-checklist.md`](migration-checklist.md)。
+
+要点摘要：
+
+- **443 被占用**：常见 **Steam++ / Watt Toolkit**（`Steam++.Accelerator`）→ curl HTTP 500。用网关时退出 Steam++；不是永远不能开 Steam++，是不能同时占 443。
+- **`litellm[proxy]` + FastAPI pin**：只装 `litellm` → 8000 起不来（缺 `backoff`）；FastAPI ≥0.140.7 → `get_flat_dependant` 崩溃。脚本已 pin，勿手升 FastAPI。
+- **`nginx\temp\` 缺失**：换路径后 Nginx 绑不上 443；bootstrap/start 已自动创建。
+- **管理员 vs conda**：nssm exit 5 = 未提权；网关已 OK 时只写 `LLM_GATEWAY_API_KEY`，勿重装服务。
+- **`-ApiKey` 必传**：否则 `/v1/models` 200 但对话鉴权失败。
+- **`prisma` 日志噪音**：status 探活引起，非服务崩溃（已修复探活方式）。
+- **`llm-gateway.localhost` 解析失败**（少见）：hosts 加 `127.0.0.1 llm-gateway.localhost`。
+- **证书过期**：bootstrap 会警告；过期需自行换 `certs\` 再导入。
+- **injector 依赖**：fastapi / uvicorn / trafilatura / pyyaml 缺一不可。
+- **测试 Token**：`sk-office-gateway-test-key` 仅适合本机；暴露到局域网前先改 `master_key`。
 
 ---
 

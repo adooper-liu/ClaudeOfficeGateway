@@ -98,6 +98,28 @@ function Write-SvcLog {
     }
 }
 
+function Ensure-NginxTempDirs {
+    param([string]$NginxDir)
+    # Nginx (-p $NginxDir) expects <prefix>/temp/* at runtime. Fresh copies / path
+    # moves often omit this tree; startup then fails with CreateDirectory()
+    # "<prefix>/temp/client_body_temp" failed.
+    foreach ($sub in @("client_body_temp", "proxy_temp", "fastcgi_temp", "uwsgi_temp", "scgi_temp")) {
+        $dir = Join-Path $NginxDir "temp\$sub"
+        if (-not (Test-Path $dir)) {
+            New-Item -ItemType Directory -Path $dir -Force | Out-Null
+        }
+    }
+    # Relax permissions so nginx (possibly a different account) can create/modify
+    # files under the temp dir. Best-effort — the service account may otherwise
+    # lack write access on a fresh machine.
+    try {
+        & icacls (Join-Path $NginxDir "temp") /grant "Everyone:(OI)(CI)F" /T | Out-Null
+    }
+    catch {
+        # Ignore permission tool failures; best-effort only.
+    }
+}
+
 # ---------------------------------------------------------------
 # litellm.exe is a pip-generated launcher shim that forks a child
 # python.exe, which itself forks a grandchild python.exe that is the
@@ -157,10 +179,23 @@ function Stop-ProcessTree {
 # before this script starts spawning anything): any process that is
 # genuinely ours was necessarily created after that timestamp, while any
 # leftover orphan from an earlier run necessarily predates it.
+function Get-ListeningPid {
+    param([int]$Port)
+    # netstat 比 Get-NetTCPConnection 稳：这台机器上后者会间歇返回空，造成
+    # "port never bound" / 健康检查误杀。匹配 ":$Port" 后面必须是空白，避免 :443 误配 :4430。
+    $needle = ":" + $Port
+    $listenPattern = [regex]::Escape($needle) + "\s"
+    foreach ($line in (netstat -ano)) {
+        if ($line -notmatch "LISTENING") { continue }
+        if ($line -notmatch $listenPattern) { continue }
+        if ($line -match "\s+(\d+)\s*$") { return [int]$Matches[1] }
+    }
+    return $null
+}
+
 function Test-PortOwnedBySelf {
     param([int]$Port)
-    $ownerPid = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue |
-    Select-Object -First 1 -ExpandProperty OwningProcess
+    $ownerPid = Get-ListeningPid -Port $Port
     if (-not $ownerPid) { return $false }
     $proc = Get-Process -Id $ownerPid -ErrorAction SilentlyContinue
     if (-not $proc) { return $false }
@@ -227,13 +262,22 @@ $liteLLMArgs = "--config `"$tempConfig`" --port 8000 --request_timeout 180 --max
 # aborts with "Invalid value for '--debug'".  Clear it so the process starts
 # cleanly.
 $env:DEBUG = $null
+# Skip LiteLLM's GitHub raw fetch of model_prices JSON. On networks that cannot
+# reach raw.githubusercontent.com the default HTTP timeout can eat most of the
+# bind-wait window, so a healthy process looks like "never bound port 8000".
+$env:LITELLM_LOCAL_MODEL_COST_MAP = "True"
 
 # Create venv if missing
 if (-not (Test-Path $liteLLMExe)) {
     Write-SvcLog "Creating LiteLLM virtual environment..." "warn"
     python -m venv $ROOT\litellm\venv
-    & $ROOT\litellm\venv\Scripts\python.exe -m pip install -q --disable-pip-version-check litellm
+    & $ROOT\litellm\venv\Scripts\python.exe -m pip install -q --disable-pip-version-check "litellm[proxy]"
 }
+
+# Hidden Start-Process swallows crash traces (same trap as injector). Keep
+# LiteLLM's own stdout/stderr so "port 8000 never bound" is diagnosable.
+$liteLLMUvicornErr = "$ROOT\logs\litellm-uvicorn.err.log"
+$liteLLMUvicornOut = "$ROOT\logs\litellm-uvicorn.out.log"
 
 # Start LiteLLM with a small retry loop to handle transient file-locks or
 # Start-Process failures that can occur under the service account.
@@ -243,7 +287,7 @@ $maxAttempts = 3
 while (-not $liteLLMProc -and $attempt -lt $maxAttempts) {
     $attempt++
     try {
-        $liteLLMProc = Start-Process -FilePath $liteLLMExe -ArgumentList $liteLLMArgs -PassThru -WindowStyle Hidden
+        $liteLLMProc = Start-Process -FilePath $liteLLMExe -ArgumentList $liteLLMArgs -PassThru -WindowStyle Hidden -RedirectStandardError $liteLLMUvicornErr -RedirectStandardOutput $liteLLMUvicornOut
         Write-SvcLog "LiteLLM PID=$($liteLLMProc.Id)"
         Write-Host "LiteLLM PID=$($liteLLMProc.Id)"
     }
@@ -260,7 +304,8 @@ while (-not $liteLLMProc -and $attempt -lt $maxAttempts) {
 # Poll until port 8000 is bound by a process WE just started — not merely
 # "something is listening", which could be an unrelated orphan left over
 # from a previous split-brain start (see the mutex comment near the top).
-$maxWait = 30
+# 60s: first import + local cost-map fallback still needs headroom on a cold venv.
+$maxWait = 60
 $waited = 0
 while ($waited -lt $maxWait -and -not (Test-PortOwnedBySelf -Port 8000)) {
     Start-Sleep -Seconds 1
@@ -271,8 +316,8 @@ if ($waited -lt $maxWait) {
     Write-Host "LiteLLM ready on port 8000"
 }
 else {
-    Write-SvcLog "LiteLLM failed to start (port 8000 never bound by our own process tree — may be held by an unrelated process)" "ERROR"
-    Write-Host "ERROR: LiteLLM failed to start"
+    Write-SvcLog "LiteLLM failed to start (port 8000 never bound by our own process tree — may be held by an unrelated process). See logs/litellm-uvicorn.err.log" "ERROR"
+    Write-Host "ERROR: LiteLLM failed to start (see logs/litellm-uvicorn.err.log)"
     Stop-ProcessTree -RootProcessId $liteLLMProc.Id
     throw "LiteLLM did not listen on 8000 within ${maxWait}s"
 }
@@ -342,28 +387,26 @@ Write-SvcLog "Starting Nginx..."
 Write-Host "Starting Nginx..."
 $nginxDir = "$ROOT\nginx"
 
-# Ensure nginx temp directories exist (client_body_temp, proxy_temp)
-# Nginx may attempt to create these at runtime; on Windows the process
-# can fail if the parent temp dir doesn't exist or lacks permissions.
-$nginxTempDir = Join-Path $nginxDir 'temp'
-if (-not (Test-Path $nginxTempDir)) {
-    New-Item -ItemType Directory -Path $nginxTempDir -Force | Out-Null
-}
-$clientBodyTemp = Join-Path $nginxTempDir 'client_body_temp'
-$proxyTemp = Join-Path $nginxTempDir 'proxy_temp'
-if (-not (Test-Path $clientBodyTemp)) { New-Item -ItemType Directory -Path $clientBodyTemp -Force | Out-Null }
-if (-not (Test-Path $proxyTemp)) { New-Item -ItemType Directory -Path $proxyTemp -Force | Out-Null }
-
-# Try to relax permissions so nginx can create/modify files under the temp dir.
-try {
-    & icacls $nginxTempDir /grant "Everyone:(OI)(CI)F" /T | Out-Null
-}
-catch {
-    # Ignore permission tool failures; best-effort only.
+# Fail fast if 443 is already held by something that is not our leftover nginx.
+# Common on this machine: Steam++.Accelerator (Watt Toolkit) binds 0.0.0.0:443,
+# so curl to https://llm-gateway.localhost returns HTTP 500 from Steam++ and
+# start.ps1 would otherwise wait a full $maxWait then report a generic bind failure.
+$holder443 = Get-ListeningPid -Port 443
+if ($holder443) {
+    $holderProc = Get-Process -Id $holder443 -ErrorAction SilentlyContinue
+    $holderName = if ($holderProc) { $holderProc.ProcessName } else { "?" }
+    if ($holderName -ne "nginx") {
+        Write-SvcLog "Port 443 is held by $holderName PID=$holder443 — Nginx cannot bind. Stop that process (often Steam++.Accelerator / Watt Toolkit HTTPS accel) then restart the service." "ERROR"
+        Write-Host "ERROR: Port 443 is occupied by $holderName (PID $holder443). Stop it, then restart ClaudeOfficeGateway."
+        Stop-ProcessTree -RootProcessId $liteLLMProc.Id
+        Stop-ProcessTree -RootProcessId $injectorProc.Id
+        throw "Port 443 occupied by $holderName (PID $holder443)"
+    }
 }
 
 # Render a temporary nginx config by replacing __GATEWAY_ROOT__ with the
 # actual project root path (forward slashes — nginx uses Unix-style paths).
+Ensure-NginxTempDirs -NginxDir $nginxDir
 $rawNginxConf = Get-Content -Path "$nginxDir\nginx.conf" -Raw
 $nginxRoot = $ROOT -replace '\\', '/'
 $finalNginxConf = $rawNginxConf.Replace('__GATEWAY_ROOT__', $nginxRoot)
@@ -446,12 +489,18 @@ finally {
     Stop-ProcessTree -RootProcessId $nginxProc.Id
     Stop-ProcessTree -RootProcessId $injectorProc.Id
     Stop-ProcessTree -RootProcessId $liteLLMProc.Id
-    # Belt-and-braces: also kill whatever currently owns ports 8000/8100/443, in
-    # case the tracked launcher PID had already exited while a descendant
-    # kept the port bound.
-    Get-NetTCPConnection -LocalPort 8000, 8100, 443 -ErrorAction SilentlyContinue |
-    ForEach-Object OwningProcess | Select-Object -Unique |
-    ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }
+    # Belt-and-braces: kill leftover workers on 8000/8100. Do NOT blindly kill
+    # whatever holds 443 — that is often Steam++.Accelerator, not nginx.
+    Get-NetTCPConnection -LocalPort 8000, 8100 -ErrorAction SilentlyContinue |
+        ForEach-Object OwningProcess | Select-Object -Unique |
+        ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }
+    $pid443 = Get-ListeningPid -Port 443
+    if ($pid443) {
+        $p443 = Get-Process -Id $pid443 -ErrorAction SilentlyContinue
+        if ($p443 -and $p443.ProcessName -eq "nginx") {
+            Stop-Process -Id $pid443 -Force -ErrorAction SilentlyContinue
+        }
+    }
     Write-SvcLog "=== Stopped ==="
     Write-Host "=== Stopped ==="
     $singleInstanceMutex.ReleaseMutex()

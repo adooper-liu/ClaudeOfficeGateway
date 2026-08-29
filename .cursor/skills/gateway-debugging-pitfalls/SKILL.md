@@ -8,8 +8,8 @@ description: >-
   and limits, and CORS/streaming bugs specific to the injector's client-side
   tool-loop (get_weather-style features). Use whenever modifying start.ps1,
   stop.ps1, setup-service.ps1, nginx.conf, or injector/app.py, or when
-  debugging "Unable to connect", service restart loops, or a client tool
-  (get_weather, web_fetch, get_stock_quote, get_fx_rate, etc.) that the model reports as "unavailable".
+  debugging "Unable to connect", service restart loops, migration/bootstrap to a
+  new Windows machine or path, or a client tool (get_weather, web_fetch, get_stock_quote, get_fx_rate, etc.) that the model reports as "unavailable".
 ---
 
 # ClaudeOfficeGateway Debugging Pitfalls
@@ -38,9 +38,10 @@ NSSM.
 - **WMI (`Get-CimInstance`/`Get-WmiObject`) process/service queries are
   unreliable on some machines** — intermittent failures cause false
   "unhealthy" reports in health-check loops, triggering unnecessary
-  restarts. Prefer `Get-Process` + `Get-NetTCPConnection`, and identify "our"
-  process by comparing `StartTime` against a timestamp captured at script
-  start (`Test-PortOwnedBySelf` pattern), not by walking a WMI process tree.
+  restarts. Prefer `Get-Process` + **`netstat -ano`** for port ownership
+  (`Get-ListeningPid` / `Test-PortOwnedBySelf` in `start.ps1`; `status.ps1`
+  also uses netstat). Identify "our" process by comparing `StartTime`
+  against `$script:StartedAt`, not by walking a WMI process tree.
 - **Concurrent `start.ps1` instances race for ports 443/8000/8100**
   (e.g. two instances launched around system wake/boot), causing one
   instance's Nginx to silently fail to bind 443 while an orphaned,
@@ -167,3 +168,94 @@ checklist to any future client-side tool (e.g. `web_fetch`):
   `import stock_quote` normally; keep a **fresh-subprocess** import test.
   Also redirect uvicorn's stderr to a file — `Start-Process -WindowStyle Hidden`
   otherwise swallows the traceback and logs only "port 8100 never bound".
+
+## 4. Fresh venv / bootstrap (LiteLLM 1.9x+)
+
+- **`pip install litellm` is not enough to run the proxy.** 1.9x split
+  `backoff` / `orjson` / `apscheduler` into extra `litellm[proxy]`.
+  `litellm.exe --config ... --port 8000` then dies at import with
+  `ModuleNotFoundError: No module named 'backoff'`. Hidden `Start-Process`
+  swallows that traceback unless stderr is redirected to
+  `logs/litellm-uvicorn.err.log`. Symptom: service Paused/restart-loop,
+  8000 DOWN, service.log says "port 8000 never bound".
+- **Do not unbounded-upgrade FastAPI.** 0.140.7+ removed
+  `get_flat_dependant`; LiteLLM 1.96.x still imports it
+  (`cannot import name 'get_flat_dependant'`). Pin
+  `fastapi>=0.136.3,<0.140.7`. `setup-service.ps1`'s `-U fastapi>=0.111`
+  will otherwise pull 0.141 and break a working venv.
+- **Steam++ Accelerator binds `0.0.0.0:443`.** `status.ps1` will show
+  `:443 UP` as `Steam++.Accelerator`, and curl to the gateway URL returns
+  HTTP 500 from Steam++ rather than Nginx. Stop Steam++ HTTPS acceleration
+  before Nginx can bind 443.
+- **`bootstrap.ps1` without `-ApiKey`** leaves `__LLM_GATEWAY_API_KEY__`
+  empty. `/v1/models` can still return 200; DeepSeek chat will fail until
+  machine env `LLM_GATEWAY_API_KEY` is set.
+- **Missing `nginx/temp/*` after copy or path change.** Nginx `-p nginxDir`
+  expects `<prefix>/temp/client_body_temp` (and proxy/fastcgi temp dirs).
+  Without them: `[emerg] CreateDirectory() ".../nginx/temp/client_body_temp"
+  failed` → 443 never binds. `bootstrap.ps1` and `start.ps1` now call
+  `Ensure-NginxTempDirs`; symptom is 8000/8100 UP but 443 DOWN.
+- **`setup-service.ps1` / NSSM exit code 5.** Windows "access denied" when
+  creating the service — almost always **non-elevated PowerShell** (a conda
+  `(miniconda3)` prompt is NOT admin). If the gateway already probes OK,
+  **do not reinstall the service**; set `LLM_GATEWAY_API_KEY` in Machine
+  env and `Restart-Service` only. `bootstrap.ps1` detects this path when
+  `-ApiKey` is passed and `/v1/models` returns 200.
+- **Service remove race.** `nssm remove` + immediate `nssm install` can fail
+  if SCM hasn't finished deleting. `setup-service.ps1` now `Stop-Service
+  -Force`, waits up to 30s for `sc query` to return "not installed", then
+  installs. If install still fails but service exists, it **reconfigures NSSM
+  in place** instead of aborting.
+- **`prisma` in `litellm-uvicorn.err.log` is usually noise.** Probing
+  LiteLLM `/health` without `x-api-key` hits auth error handlers that
+  optionally `import prisma` (`litellm[extra-proxy]`). We don't use a DB.
+  Does not mean LiteLLM crashed. `status.ps1` now probes `/v1/models` with
+  the test master key and filters this traceback from "Recent errors".
+- **`$env:DEBUG = $null` before LiteLLM.** Global `DEBUG=release` makes
+  LiteLLM interpret `--debug release` and abort.
+- **`LITELLM_LOCAL_MODEL_COST_MAP=True`** in `start.ps1` skips a GitHub raw
+  fetch that can eat most of the 60s bind window on restricted networks.
+- **LiteLLM stderr must be redirected** (`logs/litellm-uvicorn.err.log`) —
+  same trap as injector; Hidden `Start-Process` otherwise hides `backoff` /
+  `get_flat_dependant` tracebacks.
+- **Do not `Stop-Process` whatever holds 443 in `start.ps1` finally** if it
+  is Steam++ — only kill `nginx` on 443. Blind port cleanup used to fight
+  Steam++ and leave split-brain.
+- **Temp runtime configs must be BOM-less UTF-8.** PowerShell 5.1
+  `Set-Content -Encoding utf8` writes BOM → Nginx `unknown directive "events"`
+  or LiteLLM YAML parse failures.
+
+## 5. Migration / bootstrap one-shot checklist
+
+Human-readable checklist with symptom→fix table:
+[`docs/migration-checklist.md`](../../docs/migration-checklist.md).
+
+**Copy to new machine/path — do this once, in order:**
+
+1. **Pre-flight:** Python 3.10–3.14, **elevated** PowerShell, Steam++ not on
+   443, ports 443/8000/8100 free.
+2. **Copy project** without `litellm\venv\` or `logs\`.
+3. **Run:** `.\bootstrap.ps1 -Force -ApiKey "sk-..."` (admin).
+4. **Verify:** `.\status.ps1` → Verdict **OK**, all three ports UP, gateway
+   `/models` 200.
+5. **Configure Office plugin** (URL/token — not automatic with folder copy).
+
+**If gateway already OK and you only need the DeepSeek key** (admin):
+
+```powershell
+[Environment]::SetEnvironmentVariable("LLM_GATEWAY_API_KEY", "sk-...", "Machine")
+Restart-Service -Name ClaudeOfficeGateway -Force
+```
+
+**Never copy `litellm\venv\`** — paths are hardcoded to the old Python.
+
+**Dependency pins enforced by scripts (do not hand-upgrade away):**
+
+| Package | Constraint | Why |
+|---------|------------|-----|
+| litellm | `[proxy]` extra | Proxy needs backoff, orjson, apscheduler, … |
+| fastapi | `>=0.136.3,<0.140.7` | 0.140.7+ removed `get_flat_dependant` |
+| injector | fastapi, uvicorn, trafilatura, pyyaml | Import-time failures block 8100 |
+
+**Log triage order:** `status.ps1` → `logs/service.log` →
+`logs/litellm-uvicorn.err.log` → `nginx/logs/error.log`.

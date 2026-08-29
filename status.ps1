@@ -36,9 +36,11 @@ function Get-PortListeners([int]$Port) {
     return $found
 }
 
-function Test-Http([string]$Url, [int]$TimeoutSec = 5) {
+function Test-Http([string]$Url, [int]$TimeoutSec = 5, [hashtable]$Headers = $null) {
     try {
-        $resp = Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec $TimeoutSec
+        $params = @{ Uri = $Url; UseBasicParsing = $true; TimeoutSec = $TimeoutSec }
+        if ($Headers) { $params.Headers = $Headers }
+        $resp = Invoke-WebRequest @params
         $body = $resp.Content
         if ($body.Length -gt 400) { $body = $body.Substring(0, 400) + "..." }
         return [pscustomobject]@{ Ok = $true; Status = [int]$resp.StatusCode; Body = $body; Error = "" }
@@ -80,6 +82,10 @@ function Get-LogHits([string]$Path, [string[]]$Patterns, [int]$Count, [string]$S
     }
     $hits = @($lines | Where-Object {
         $line = $_
+        # LiteLLM /health without x-api-key triggers auth handler code paths that
+        # optionally import prisma (litellm[extra-proxy]); we don't install that
+        # for a file-only config — harmless noise, not a gateway outage.
+        if ($line -match "No module named 'prisma'") { return $false }
         foreach ($p in $Patterns) { if ($line -match $p) { return $true } }
         return $false
     })
@@ -133,13 +139,13 @@ if ($inj.Ok) {
     Write-Host ("  injector health  FAIL  {0}" -f $inj.Error)
 }
 
-$lite = Test-Http "http://127.0.0.1:8000/health"
+$lite = Test-Http "http://127.0.0.1:8000/v1/models" -Headers @{ "x-api-key" = "sk-office-gateway-test-key" }
 if ($lite.Ok) {
-    Write-Host ("  litellm health   {0}  {1}" -f $lite.Status, $lite.Body)
+    Write-Host ("  litellm /models  {0}  {1}" -f $lite.Status, $lite.Body)
 } elseif ($portUp[8000]) {
-    Write-Host ("  litellm health   {0}  (ignore: LiteLLM /health often returns 500 here if :8000 is UP)" -f $(if ($lite.Status) { $lite.Status } else { "FAIL" }))
+    Write-Host ("  litellm /models  {0}  (port 8000 is UP but /v1/models failed — check master_key or upstream config)" -f $(if ($lite.Status) { $lite.Status } else { "FAIL" }))
 } else {
-    Write-Host ("  litellm health   FAIL  {0}" -f $lite.Error)
+    Write-Host ("  litellm /models  FAIL  {0}" -f $lite.Error)
 }
 
 $gw = Test-GatewayHttps
@@ -155,7 +161,8 @@ $errPat = @("ERROR", "Error", "failed", "FAIL", "Traceback", "Exception")
 $logs = @(
     @{ Label = "service.log";              File = (Join-Path $logDir "service.log");              Since = "=== Starting service ===" },
     @{ Label = "injector.log";             File = (Join-Path $logDir "injector.log");             Since = "Injector started" },
-    @{ Label = "injector-uvicorn.err.log"; File = (Join-Path $logDir "injector-uvicorn.err.log"); Since = "" }
+    @{ Label = "injector-uvicorn.err.log"; File = (Join-Path $logDir "injector-uvicorn.err.log"); Since = "" },
+    @{ Label = "litellm-uvicorn.err.log";  File = (Join-Path $logDir "litellm-uvicorn.err.log");  Since = "" }
 )
 foreach ($log in $logs) {
     Write-Host ("  -- {0} --" -f $log.Label)

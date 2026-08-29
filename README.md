@@ -115,9 +115,11 @@ GATEWAY_ENABLE_SKILLS     （默认 1）
 
 ### `bootstrap.ps1` —— 一键迁移/自举
 
-把整个文件夹复制到新电脑后运行，自动完成：检测 Python、重建 venv、安装 LiteLLM + injector 依赖、导入自签 CA、注册 Windows 服务、用 `curl -k` 探活。
+把整个文件夹复制到新电脑后运行，自动完成：检测 Python、重建 venv、安装 **`litellm[proxy]`**（含 FastAPI pin）、创建 **nginx\temp**、导入自签 CA、注册/更新 Windows 服务、探活。
 
-完整步骤、能拷/不能拷、Office 插件怎么配：见 [`docs/portability.md`](portability.md)。
+- **一次成功清单**：[`docs/migration-checklist.md`](docs/migration-checklist.md)
+- **完整移植说明**：[`docs/portability.md`](docs/portability.md)
+- **踩坑技能（Agent）**：[`.cursor/skills/gateway-debugging-pitfalls/SKILL.md`](.cursor/skills/gateway-debugging-pitfalls/SKILL.md)
 
 ### `status.ps1` —— 只读体检
 
@@ -131,7 +133,7 @@ GATEWAY_ENABLE_SKILLS     （默认 1）
 
 **进程树清理**（`Stop-ProcessTree`）：LiteLLM 是 pip 生成的 launcher shim，会 fork 多层 python.exe，Windows 不杀子进程，必须用 WMI 父/子链路遍历全树 kill。同时 belt-and-braces 用 `Stop-Process` 直接杀根 PID（不走 WMI，避免 WMI 偶发空结果问题）。
 
-**`Test-PortOwnedBySelf`**：检查端口时**不只是"有人在听"，而是"是我们这个实例启动的进程在听"**——通过进程的 `StartTime` 与 `$script:StartedAt`（启动前一刻抓的时间戳）比较实现。**故意不用 WMI**（本机有偶发 WMI 查询空结果问题，会让所有端口同时看起来"无人拥有"），改用 `Get-Process + Get-NetTCPConnection`（纯 Win32 API）。
+**`Test-PortOwnedBySelf`**：检查端口时**不只是"有人在听"，而是"是我们这个实例启动的进程在听"**——通过进程的 `StartTime` 与 `$script:StartedAt` 比较实现。端口查询用 **`netstat -ano`**（`Get-ListeningPid`），不用 WMI / `Get-NetTCPConnection`（本机曾间歇返回空导致误杀）。
 
 **健康检查**：每 5s 轮询三个端口，连续 3 次不归自己所有 → throw 让 SCM 重启。
 
@@ -192,6 +194,7 @@ GATEWAY_ENABLE_SKILLS     （默认 1）
 
 - [`docs/wrap-up.md`](./wrap-up.md) —— **收官说明：已交付能力 + 不要再砸时间的边界**
 - [`docs/gateway-skills.md`](./gateway-skills.md) —— 网关 skill 与插件自带 skill 的差异、何时该写/不该写
+- [`docs/migration-checklist.md`](./docs/migration-checklist.md) —— **迁移一次成功检查清单（2026-08-14 实战）**
 - [`docs/portability.md`](./portability.md) —— 搬到另一台 Windows
 - [`docs/daily-briefing-setup.md`](./daily-briefing-setup.md) —— 每日股票简报（非主线）
 - `injector/app.py` 顶部职责注释 —— 改 injector 之前的必读

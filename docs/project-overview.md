@@ -192,6 +192,7 @@ GATEWAY_ENABLE_SKILLS     （默认 1）
 
 - [`docs/wrap-up.md`](./wrap-up.md) —— **收官说明：已交付能力 + 不要再砸时间的边界**
 - [`docs/gateway-skills.md`](./gateway-skills.md) —— 网关 skill 与插件自带 skill 的差异、何时该写/不该写
+- [`docs/migration-checklist.md`](./migration-checklist.md) —— **迁移一次成功检查清单（2026-08-14 实战）**
 - [`docs/portability.md`](./portability.md) —— 搬到另一台 Windows
 - [`docs/daily-briefing-setup.md`](./daily-briefing-setup.md) —— 每日股票简报（非主线）
 - `injector/app.py` 顶部职责注释 —— 改 injector 之前的必读
