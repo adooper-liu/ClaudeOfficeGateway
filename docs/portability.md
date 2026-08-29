@@ -22,7 +22,7 @@
 | 主机名 | `llm-gateway.localhost` | 现代 Windows 把 `*.localhost` 指到 127.0.0.1，一般不用改 hosts |
 | Office 插件 | **不随网关走** | 闭源，新电脑要自己装插件并改 Gateway URL / Token |
 | 每日简报 | 不在一键流程里 | SMTP 密码、收件人要另配，见 `docs/daily-briefing-setup.md` |
-| 对外发行 | 不适合当商品安装包 | 依赖 Nginx/NSSM/Python 生态许可；自签证书、明文测试 Token、本机 443 独占 |
+| 对外发行 | 不适合当商品安装包 | 依赖 Nginx/NSSM/Python 生态许可；自签证书、明文测试 Token、本机 8443 独占 |
 
 **和「真正可发行产品」的差距：** 没有打包器、没有引导装 Python、没有静默安装、没有卸载程序把证书/环境变量清干净。对「自己再用一台办公电脑」够用；对「发给客户双击安装」不够。
 
@@ -78,7 +78,7 @@ Compress-Archive -Path C:\ClaudeOfficeGateway\* -DestinationPath $env:USERPROFIL
 ### 迁移前 30 秒预检
 
 1. **管理员 PowerShell**（标题含「管理员」；`(miniconda3)` ≠ 管理员）
-2. **退出 Steam++** 或确认 443 空闲：`netstat -ano | findstr "LISTENING" | findstr ":8443 "`
+2. **无需退出 Steam++**（已迁到 8443）；确认 8443 空闲：`netstat -ano | findstr "LISTENING" | findstr ":8443 "`
 3. 准备好 **DeepSeek API Key**
 
 ### 安装
@@ -167,7 +167,7 @@ cd D:\ClaudeOfficeGateway
 
 要点摘要：
 
-- **443 被占用**：常见 **Steam++ / Watt Toolkit**（`Steam++.Accelerator`）→ curl HTTP 500。用网关时退出 Steam++；不是永远不能开 Steam++，是不能同时占 443。
+- **端口被占用**（已很少见）：旧版 443 曾被 Steam++ / Watt Toolkit 占导致 curl HTTP 500；现已迁到 8443，Steam++ 占 443 不再冲突，两者可同时开。
 - **`litellm[proxy]` + FastAPI pin**：只装 `litellm` → 8000 起不来（缺 `backoff`）；FastAPI ≥0.140.7 → `get_flat_dependant` 崩溃。脚本已 pin，勿手升 FastAPI。
 - **`nginx\temp\` 缺失**：换路径后 Nginx 绑不上 443；bootstrap/start 已自动创建。
 - **管理员 vs conda**：nssm exit 5 = 未提权；网关已 OK 时只写 `LLM_GATEWAY_API_KEY`，勿重装服务。
